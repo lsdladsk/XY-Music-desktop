@@ -23,11 +23,23 @@ const getSettingsStore = () => {
   return _settingsStore;
 };
 
+const loginRouter = {
+  path: '/login',
+  name: 'login',
+  meta: {
+    keepAlive: true,
+    title: '登录',
+    icon: 'icon-Home',
+    back: true
+  },
+  component: () => import('@/views/login/index.vue')
+};
+
 const routes = [
   {
     path: '/',
     component: AppLayout,
-    children: [...homeRouter, ...otherRouter]
+    children: [...homeRouter, loginRouter, ...otherRouter]
   },
   {
     path: '/lyric',

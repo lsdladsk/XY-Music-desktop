@@ -123,13 +123,34 @@
       }}
     </n-tooltip>
 
-    <!-- 当前版本（悬停展开菜单） -->
+    <!-- 用户 -->
     <n-popover trigger="hover" placement="bottom-end" :show-arrow="false" raw>
       <template #trigger>
-        <span class="ver-chip version-trigger">{{ version }}</span>
+        <div class="user-btn">
+          <n-avatar
+            v-if="userStore.user"
+            circle
+            :size="26"
+            :src="getImgUrl(userStore.user.avatarUrl)"
+            class="cursor-pointer"
+            @click="selectItem('user')"
+          />
+          <span v-else class="login-label" @click="toLogin">{{ t('comp.searchBar.login') }}</span>
+        </div>
       </template>
       <div class="user-menu">
+        <div v-if="userStore.user" class="user-menu-top" @click="selectItem('user')">
+          <n-avatar circle :size="30" :src="getImgUrl(userStore.user?.avatarUrl)" />
+          <span class="user-name">{{ userStore.user?.nickname }}</span>
+        </div>
+        <div v-if="userStore.user" class="menu-sep" />
         <div class="menu-list">
+          <div v-if="!userStore.user" class="menu-row" @click="toLogin">
+            <i class="ri-login-box-line" /><span>{{ t('comp.searchBar.toLogin') }}</span>
+          </div>
+          <div v-if="userStore.user" class="menu-row" @click="selectItem('logout')">
+            <i class="ri-logout-box-r-line" /><span>{{ t('comp.searchBar.logout') }}</span>
+          </div>
           <div class="menu-row" @click="selectItem('set')">
             <i class="ri-settings-3-line" /><span>{{ t('comp.searchBar.set') }}</span>
           </div>
@@ -151,7 +172,7 @@
                 </template>
                 {{ isZoom100() ? t('comp.searchBar.zoom100') : t('comp.searchBar.resetZoom') }}
               </n-tooltip>
-              <button class="zoom-btn" @click="increaseZoom"><i class="ri-add-line" /></button>
+              <button class="zoom-btn" @click.stop="increaseZoom"><i class="ri-add-line" /></button>
             </div>
           </div>
           <div class="menu-row">
@@ -168,38 +189,52 @@
           <div class="menu-row" @click="selectItem('refresh')">
             <i class="ri-refresh-line" /><span>{{ t('comp.searchBar.refresh') }}</span>
           </div>
+          <div class="menu-sep" />
+          <div class="menu-row" @click="toGithubRelease">
+            <i class="ri-github-fill" /><span>{{ t('comp.searchBar.currentVersion') }}</span>
+            <span class="ver-chip ml-auto">{{ updateInfo.currentVersion }}</span>
+            <n-tag v-if="updateInfo.hasUpdate" type="success" size="small" class="ml-1">New</n-tag>
+          </div>
         </div>
       </div>
     </n-popover>
+
+    <!-- GitHub -->
+    <button class="action-btn" @click="toGithub">
+      <i class="ri-github-fill" />
+    </button>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { useDebounceFn } from '@vueuse/core';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 
 import { getSearchKeyword } from '@/api/home';
+import { getUserDetail } from '@/api/login';
 import { getSearchSuggestions } from '@/api/search';
-import { SEARCH_TYPES } from '@/const/bar-const';
+import { SEARCH_TYPES, USER_SET_OPTIONS } from '@/const/bar-const';
 import { useZoom } from '@/hooks/useZoom';
 import { useDownloadStore } from '@/store/modules/download';
 import { useIntelligenceModeStore } from '@/store/modules/intelligenceMode';
 import { useNavTitleStore } from '@/store/modules/navTitle';
 import { useSearchStore } from '@/store/modules/search';
 import { useSettingsStore } from '@/store/modules/settings';
-import { isElectron } from '@/utils';
+import { useUserStore } from '@/store/modules/user';
+import { getImgUrl, isElectron } from '@/utils';
+import { checkUpdate, UpdateResult } from '@/utils/update';
 
 import config from '../../../../package.json';
-
-const version = config.version;
 
 const router = useRouter();
 const route = useRoute();
 const navTitleStore = useNavTitleStore();
 const searchStore = useSearchStore();
 const settingsStore = useSettingsStore();
+const userStore = useUserStore();
+const userSetOptions = ref(USER_SET_OPTIONS);
 const { t, locale } = useI18n();
 
 const intelligenceModeStore = useIntelligenceModeStore();
@@ -216,7 +251,7 @@ const { zoomFactor, initZoomFactor, increaseZoom, decreaseZoom, resetZoom, isZoo
 
 // ── 心动模式 ─────────────────────────────────────────
 const isIntelligenceMode = computed(() => intelligenceModeStore.isIntelligenceMode);
-const showIntelligenceBtn = computed(() => false);
+const showIntelligenceBtn = computed(() => userStore.hasRealAuth);
 const toggleIntelligenceMode = async () => {
   if (isIntelligenceMode.value) {
     intelligenceModeStore.clearIntelligenceMode();
@@ -402,7 +437,26 @@ const loadHotSearch = async () => {
   hotSearchKeyword.value = data.data.showKeyword;
   hotSearchValue.value = data.data.realkeyword;
 };
+const loadPage = async () => {
+  if (!localStorage.getItem('token')) return;
+  const { data } = await getUserDetail();
+  userStore.user =
+    data.profile || userStore.user || JSON.parse(localStorage.getItem('user') || '{}');
+  localStorage.setItem('user', JSON.stringify(userStore.user));
+};
+loadPage();
+watchEffect(() => {
+  userSetOptions.value = userStore.user
+    ? USER_SET_OPTIONS
+    : USER_SET_OPTIONS.filter((i) => i.key !== 'logout');
+});
+
 const restartApp = () => window.electron.ipcRenderer.send('restart');
+const toLogin = () => router.push('/user');
+const toGithub = () => window.open('https://github.com/algerkong/AlgerMusicPlayer', '_blank');
+const toGithubRelease = () => {
+  window.location.href = 'https://github.com/algerkong/AlgerMusicPlayer/releases';
+};
 
 const isDark = computed({
   get: () => settingsStore.theme === 'dark',
@@ -411,8 +465,14 @@ const isDark = computed({
 
 const selectItem = (key: string) => {
   switch (key) {
+    case 'logout':
+      userStore.handleLogout();
+      break;
     case 'set':
       router.push('/set');
+      break;
+    case 'user':
+      router.push('/user');
       break;
     case 'refresh':
       window.location.reload();
@@ -420,8 +480,25 @@ const selectItem = (key: string) => {
   }
 };
 
+const updateInfo = ref<UpdateResult>({
+  hasUpdate: false,
+  latestVersion: '',
+  currentVersion: config.version,
+  releaseInfo: null
+});
+const checkForUpdates = async () => {
+  try {
+    const r = await checkUpdate(config.version);
+    if (r) updateInfo.value = r;
+  } catch (e) {
+    void e; // 更新检查失败时静默处理
+  }
+};
+
 onMounted(() => {
   loadHotSearch();
+  loadPage();
+  checkForUpdates();
   isElectron && initZoomFactor();
 });
 </script>
@@ -819,12 +896,6 @@ onMounted(() => {
 .dark .ver-chip {
   background: #1f2937;
   color: #9ca3af;
-}
-.version-trigger {
-  font-size: 12px;
-  padding: 3px 9px;
-  cursor: pointer;
-  user-select: none;
 }
 
 /* ── Suggestions ─────────────────────────────────────── */
