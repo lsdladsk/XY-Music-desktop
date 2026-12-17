@@ -53,6 +53,8 @@ export default {
     customApiError: '사용자 정의 API 요청 오류, 기본 음원을 시도합니다...'
   },
   playBar: {
+    hidePlayBar: '재생 막대 숨기기',
+    showPlayBar: '재생 막대 표시',
     expand: '가사 펼치기',
     collapse: '가사 접기',
     like: '좋아요',

@@ -52,6 +52,8 @@ export default {
     customApiError: '自定義API請求出錯，正在嘗試使用內置音源...'
   },
   playBar: {
+    hidePlayBar: '隱藏播放欄',
+    showPlayBar: '顯示播放欄',
     expand: '展開歌詞',
     collapse: '收合歌詞',
     like: '喜歡',

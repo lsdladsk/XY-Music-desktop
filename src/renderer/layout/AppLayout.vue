@@ -39,6 +39,7 @@
           v-if="!settingsStore.isMobile"
           v-show="isPlay"
           :style="playerStore.musicFull ? 'bottom: 0;' : ''"
+          @hide="hidePlayBar"
         />
         <mobile-play-bar
           v-else
@@ -47,6 +48,15 @@
         />
       </template>
     </div>
+    <button
+      v-if="playBarHidden && hasQueueSong && !settingsStore.isMiniMode && !playerStore.musicFull"
+      class="play-bar-restore-btn"
+      :title="t('player.playBar.showPlayBar')"
+      @click="showPlayBar"
+    >
+      <i class="iconfont ri-arrow-up-s-line"></i>
+      <span>{{ t('player.playBar.showPlayBar') }}</span>
+    </button>
     <update-modal v-if="isElectron" />
     <playlist-drawer v-model="showPlaylistDrawer" :song-id="currentSongId" />
     <sleep-timer-top v-if="!settingsStore.isMobile" />
@@ -57,6 +67,7 @@
 
 <script lang="ts" setup>
 import { computed, defineAsyncComponent, onMounted, provide, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 
 import PlayBottom from '@/components/common/PlayBottom.vue';
@@ -99,11 +110,31 @@ const PlayingListDrawer = defineAsyncComponent(
 );
 const PlaylistDrawer = defineAsyncComponent(() => import('@/components/common/PlaylistDrawer.vue'));
 
+const { t } = useI18n();
 const playerStore = usePlayerStore();
 const settingsStore = useSettingsStore();
 const menuStore = useMenuStore();
 
-const isPlay = computed(() => !!playerStore.playMusic?.id && playerStore.playList.length > 0);
+const PLAY_BAR_HIDDEN_KEY = 'playBarHidden';
+const playBarHidden = ref(localStorage.getItem(PLAY_BAR_HIDDEN_KEY) === '1');
+const hasQueueSong = computed(() => !!playerStore.playMusic?.id && playerStore.playList.length > 0);
+const isPlay = computed(() => hasQueueSong.value && !playBarHidden.value);
+const hidePlayBar = () => {
+  playBarHidden.value = true;
+  try {
+    localStorage.setItem(PLAY_BAR_HIDDEN_KEY, '1');
+  } catch (e) {
+    console.warn('保存播放栏隐藏状态失败:', e);
+  }
+};
+const showPlayBar = () => {
+  playBarHidden.value = false;
+  try {
+    localStorage.removeItem(PLAY_BAR_HIDDEN_KEY);
+  } catch (e) {
+    console.warn('清除播放栏隐藏状态失败:', e);
+  }
+};
 const route = useRoute();
 
 // 判断当前路由是否应该在移动端显示AppMenu
@@ -149,6 +180,38 @@ provide('openPlaylistDrawer', openPlaylistDrawer);
 </script>
 
 <style lang="scss" scoped>
+.play-bar-restore-btn {
+  position: fixed;
+  right: 16px;
+  bottom: 14px;
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  padding: 0 12px 0 8px;
+  border-radius: 9999px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(255, 255, 255, 0.92);
+  color: #4b5563;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(8px);
+  transition:
+    color 0.2s,
+    transform 0.2s;
+}
+.play-bar-restore-btn:hover {
+  color: #22c55e;
+  transform: translateY(-1px);
+}
+.dark .play-bar-restore-btn {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(31, 41, 55, 0.92);
+  color: #d1d5db;
+}
 .layout-page {
   @apply w-screen h-screen overflow-hidden bg-light dark:bg-black;
 }

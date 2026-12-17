@@ -53,6 +53,8 @@ export default {
     customApiError: 'カスタムAPIのリクエストでエラーが発生しました。内蔵音源を試しています...'
   },
   playBar: {
+    hidePlayBar: 'プレイバーを隠す',
+    showPlayBar: 'プレイバーを表示',
     expand: '歌詞を展開',
     collapse: '歌詞を折りたたみ',
     like: 'いいね',

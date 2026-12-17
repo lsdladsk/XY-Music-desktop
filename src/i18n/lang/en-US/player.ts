@@ -53,6 +53,8 @@ export default {
     customApiError: 'Custom API request error, trying built-in sources...'
   },
   playBar: {
+    hidePlayBar: 'Hide play bar',
+    showPlayBar: 'Show play bar',
     expand: 'Expand Lyrics',
     collapse: 'Collapse Lyrics',
     like: 'Like',

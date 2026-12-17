@@ -176,6 +176,15 @@
         </template>
         {{ t('player.playBar.playList') }}
       </n-tooltip>
+      <n-tooltip trigger="hover" :z-index="9999999">
+        <template #trigger>
+          <i
+            class="iconfont ri-arrow-down-s-line text-2xl hover:text-green-500 transition-colors cursor-pointer"
+            @click.stop="emit('hide')"
+          ></i>
+        </template>
+        {{ t('player.playBar.hidePlayBar') }}
+      </n-tooltip>
     </div>
     <!-- 全屏播放器 -->
     <music-full-wrapper ref="MusicFullRef" v-model="musicFullVisible" :background="background" />
@@ -214,6 +223,7 @@ import { getImgUrl, isElectron, isMobile, secondToMinute, setAnimationClass } fr
 const playerStore = usePlayerStore();
 const settingsStore = useSettingsStore();
 const { t } = useI18n();
+const emit = defineEmits<{ (e: 'hide'): void }>();
 
 // 播放控制
 const { isPlaying: play, playMusicEvent, handleNext, handlePrev } = usePlaybackControl();
