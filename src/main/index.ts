@@ -59,7 +59,6 @@ import { initializeDownloadManager, setDownloadManagerWindow } from './modules/d
 import { initializeFileManager } from './modules/fileManager';
 import { initializeFonts } from './modules/fonts';
 import { initializeLocalMusicScanner } from './modules/localMusicScanner';
-import { initializeLoginWindow } from './modules/loginWindow';
 import { initLxMusicHttp } from './modules/lxMusicHttp';
 import { initializeApplicationMenu, updateApplicationMenu } from './modules/menu';
 import { initializeMpris, updateMprisCurrentSong, updateMprisPlayState } from './modules/mpris';
@@ -108,7 +107,6 @@ function initialize(configStore: any) {
   // 初始化字体管理
   initializeFonts();
   // 初始化登录窗口
-  initializeLoginWindow();
   // 初始化本地音乐扫描模块
   initializeLocalMusicScanner();
 
