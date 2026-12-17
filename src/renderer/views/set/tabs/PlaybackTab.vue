@@ -109,7 +109,7 @@ import SettingItem from '../SettingItem.vue';
 import SettingSection from '../SettingSection.vue';
 import SSelect from '../SSelect.vue';
 
-const ALL_PLATFORMS: Platform[] = ['migu', 'kugou', 'kuwo', 'pyncmd'];
+const ALL_PLATFORMS: Platform[] = ['pyncmd'];
 
 const { t } = useI18n();
 const setData = inject(SETTINGS_DATA_KEY)!;

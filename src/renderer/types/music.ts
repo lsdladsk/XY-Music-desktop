@@ -1,15 +1,6 @@
 // 音乐平台类型
 export type Platform =
-  | 'qq'
-  | 'migu'
-  | 'kugou'
-  | 'kuwo'
-  | 'pyncmd'
-  | 'joox'
-  | 'gdmusic'
-  | 'lxMusic'
-  | 'custom'
-  | `plugin:${string}`;
+  'qq' | 'pyncmd' | 'joox' | 'gdmusic' | 'lxMusic' | 'custom' | `plugin:${string}`;
 
 // 默认平台列表
 export const DEFAULT_PLATFORMS: Platform[] = ['pyncmd'];
