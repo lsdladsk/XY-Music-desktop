@@ -30,13 +30,6 @@
     </setting-item>
 
     <setting-item
-      :title="t('settings.basic.language')"
-      :description="t('settings.basic.languageDesc')"
-    >
-      <language-switcher />
-    </setting-item>
-
-    <setting-item
       v-if="!isElectron"
       :title="t('settings.basic.tabletMode')"
       :description="t('settings.basic.tabletModeDesc')"
@@ -45,17 +38,6 @@
         <template #checked><i class="ri-tablet-line"></i></template>
         <template #unchecked><i class="ri-smartphone-line"></i></template>
       </n-switch>
-    </setting-item>
-
-    <setting-item
-      :title="t('settings.translationEngine')"
-      :description="t('settings.translationEngine')"
-    >
-      <s-select
-        v-model="setData.lyricTranslationEngine"
-        :options="translationEngineOptions"
-        width="w-40 max-md:w-full"
-      />
     </setting-item>
 
     <setting-item
@@ -197,7 +179,6 @@ import { computed, h, inject, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { getUserDetail } from '@/api/login';
-import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
 import CookieSettingsModal from '@/components/settings/CookieSettingsModal.vue';
 import { useSettingsStore } from '@/store/modules/settings';
 import { useUserStore } from '@/store/modules/user';
@@ -209,7 +190,6 @@ import SBtn from '../SBtn.vue';
 import SettingItem from '../SettingItem.vue';
 import SettingSection from '../SettingSection.vue';
 import SInput from '../SInput.vue';
-import SSelect from '../SSelect.vue';
 
 const fontPreviews = [
   { key: 'chinese' },
@@ -247,11 +227,6 @@ const handleGpuAccelerationChange = (enabled: boolean) => {
     message.error(t('settings.basic.gpuAccelerationChangeError'));
   }
 };
-
-const translationEngineOptions = computed(() => [
-  { label: t('settings.translationEngineOptions.none'), value: 'none' },
-  { label: t('settings.translationEngineOptions.opencc'), value: 'opencc' }
-]);
 
 const animationSpeedMarks = computed(() => ({
   0.1: t('settings.basic.animationSpeed.slow'),

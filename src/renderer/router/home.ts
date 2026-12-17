@@ -111,7 +111,8 @@ const layoutRouter = [
       icon: 'icon-Profile',
       keepAlive: true,
       noScroll: true,
-      isMobile: true
+      isMobile: true,
+      hideInSidebar: true
     },
     component: () => import('@/views/user/index.vue')
   },
