@@ -24,7 +24,7 @@
           class="bg-gray-100 dark:bg-neutral-800 p-1 rounded-full inline-flex h-9 items-center overflow-x-auto no-scrollbar max-w-full"
         >
           <div
-            v-for="tab in ['songs', 'playlists', 'albums', 'podcasts']"
+            v-for="tab in ['songs', 'playlists', 'albums']"
             :key="tab"
             class="px-4 h-7 rounded-full text-xs font-medium cursor-pointer transition-all duration-300 flex items-center justify-center whitespace-nowrap"
             :class="
@@ -40,7 +40,6 @@
 
         <!-- Source Tabs (Local/Cloud) -->
         <div
-          v-if="currentCategory !== 'podcasts'"
           class="flex items-center bg-gray-100 dark:bg-neutral-800 rounded-full p-1 h-9 flex-shrink-0"
         >
           <button
@@ -138,88 +137,6 @@
             />
           </template>
 
-          <!-- 播客列表 -->
-          <template v-if="currentCategory === 'podcasts'">
-            <div class="mb-4 px-2">
-              <div
-                class="flex items-center bg-gray-100 dark:bg-neutral-800 rounded-full p-1 w-fit h-8"
-              >
-                <button
-                  class="px-3 h-6 rounded-full text-xs font-medium transition-all duration-300"
-                  :class="
-                    currentPodcastSubTab === 'episodes'
-                      ? 'bg-white dark:bg-neutral-700 text-gray-900 dark:text-white shadow-sm'
-                      : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
-                  "
-                  @click="
-                    currentPodcastSubTab = 'episodes';
-                    loadHistoryData();
-                  "
-                >
-                  {{ t('history.podcastTabs.episodes') }}
-                </button>
-                <button
-                  class="px-3 h-6 rounded-full text-xs font-medium transition-all duration-300"
-                  :class="
-                    currentPodcastSubTab === 'radios'
-                      ? 'bg-white dark:bg-neutral-700 text-gray-900 dark:text-white shadow-sm'
-                      : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
-                  "
-                  @click="
-                    currentPodcastSubTab = 'radios';
-                    loadHistoryData();
-                  "
-                >
-                  {{ t('history.podcastTabs.radios') }}
-                </button>
-              </div>
-            </div>
-
-            <div v-if="currentPodcastSubTab === 'episodes'">
-              <div
-                v-for="(item, index) in displayList"
-                :key="item.id"
-                class="group flex items-center justify-between rounded-xl hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors p-1"
-                :class="setAnimationClass('animate__bounceInRight')"
-                :style="setAnimationDelay(index, 30)"
-              >
-                <song-item
-                  class="flex-1 !bg-transparent hover:!bg-transparent"
-                  :item="mapDjProgramToSong(item)"
-                  @play="handlePlayPodcast(item)"
-                />
-                <div
-                  class="w-8 h-8 flex items-center justify-center rounded-full text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 cursor-pointer transition-all opacity-0 group-hover:opacity-100"
-                  @click="handleDelPodcast(item)"
-                >
-                  <i class="ri-close-line text-lg"></i>
-                </div>
-              </div>
-            </div>
-
-            <div v-else>
-              <div
-                v-for="(item, index) in displayList"
-                :key="item.id"
-                class="group flex items-center justify-between rounded-xl hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors"
-                :class="setAnimationClass('animate__bounceInRight')"
-                :style="setAnimationDelay(index, 30)"
-              >
-                <playlist-item
-                  class="flex-1 !bg-transparent hover:!bg-transparent"
-                  :item="mapPodcastRadioToPlaylistItem(item)"
-                  @click="handlePodcastRadioClick(item)"
-                />
-                <div
-                  class="w-8 h-8 flex items-center justify-center rounded-full text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 cursor-pointer transition-all opacity-0 group-hover:opacity-100 mr-2"
-                  @click="handleDelPodcastRadio(item)"
-                >
-                  <i class="ri-close-line text-lg"></i>
-                </div>
-              </div>
-            </div>
-          </template>
-
           <div v-if="displayList.length === 0 && !loading" class="text-center py-12 text-gray-400">
             <div
               class="w-20 h-20 mx-auto rounded-full bg-gray-100 dark:bg-neutral-800 flex items-center justify-center mb-4"
@@ -272,7 +189,6 @@ import { usePlayHistoryStore } from '@/store/modules/playHistory';
 import { useUserStore } from '@/store/modules/user';
 import type { SongResult } from '@/types/music';
 import { isMobile, setAnimationClass, setAnimationDelay } from '@/utils';
-import { mapDjProgramToSongResult } from '@/utils/podcastUtils';
 
 // 扩展历史记录类型以包含 playTime
 interface HistoryRecord extends Partial<SongResult> {
@@ -296,12 +212,11 @@ const noMore = ref(false);
 const displayList = ref<any[]>([]);
 const playerStore = usePlayerStore();
 const hasLoaded = ref(false);
-const currentCategory = ref<'songs' | 'playlists' | 'albums' | 'podcasts'>('songs');
+const currentCategory = ref<'songs' | 'playlists' | 'albums'>('songs');
 const currentTab = ref<'local' | 'cloud'>('local');
 const cloudRecords = ref<HistoryRecord[]>([]);
 const cloudPlaylists = ref<any[]>([]);
 const cloudAlbums = ref<any[]>([]);
-const currentPodcastSubTab = ref<'episodes' | 'radios'>('episodes');
 
 // 无限滚动相关配置
 const pageSize = 100;
@@ -418,26 +333,16 @@ const getCurrentList = (): any[] => {
       case 'cloud':
         return cloudAlbums.value;
     }
-  } else if (currentCategory.value === 'podcasts') {
-    if (currentPodcastSubTab.value === 'episodes') {
-      return playHistoryStore.podcastHistory;
-    } else {
-      return playHistoryStore.podcastRadioHistory;
-    }
   }
   return [];
 };
 
 // 处理分类切换
-const handleCategoryChange = async (value: 'songs' | 'playlists' | 'albums' | 'podcasts') => {
+const handleCategoryChange = async (value: 'songs' | 'playlists' | 'albums') => {
   currentCategory.value = value;
   currentPage.value = 1;
   noMore.value = false;
   displayList.value = [];
-
-  if (value === 'podcasts') {
-    currentTab.value = 'local';
-  }
 
   // 如果切换到云端，且还没有加载对应的云端数据，则加载
   if (currentTab.value === 'cloud') {
@@ -500,44 +405,6 @@ const handleDelPlaylist = (item: any) => {
 const handleDelAlbum = (item: any) => {
   playHistoryStore.delAlbum(item);
   displayList.value = displayList.value.filter((album) => album.id !== item.id);
-};
-
-// 播客相关处理
-const mapDjProgramToSong = (program: any): SongResult => {
-  return mapDjProgramToSongResult(program);
-};
-
-const mapPodcastRadioToPlaylistItem = (radio: any) => {
-  return {
-    id: radio.id,
-    name: radio.name,
-    picUrl: radio.picUrl,
-    coverImgUrl: radio.picUrl,
-    desc: radio.dj?.nickname || radio.desc,
-    type: 'podcast'
-  };
-};
-
-const handlePlayPodcast = (item: any) => {
-  const song = mapDjProgramToSong(item);
-  playerStore.prepareSongPlayback(song);
-};
-
-const handlePodcastRadioClick = (item: any) => {
-  router.push({
-    name: 'podcastRadio',
-    params: { id: item.id }
-  });
-};
-
-const handleDelPodcast = (item: any) => {
-  playHistoryStore.delPodcast(item);
-  displayList.value = displayList.value.filter((p) => p.id !== item.id);
-};
-
-const handleDelPodcastRadio = (item: any) => {
-  playHistoryStore.delPodcastRadio(item);
-  displayList.value = displayList.value.filter((r) => r.id !== item.id);
 };
 
 // 加载历史数据（根据当前分类）
@@ -607,7 +474,7 @@ const loadHistoryData = async () => {
         displayList.value = [...displayList.value, ...newSongs];
       }
     } else {
-      // 处理歌单、专辑、播客数据（直接显示，不需要额外请求）
+      // 处理歌单、专辑数据（直接显示，不需要额外请求）
       if (currentPage.value === 1) {
         displayList.value = currentPageItems;
       } else {
@@ -674,9 +541,7 @@ watch(
   () => [
     playHistoryStore.musicHistory,
     playHistoryStore.playlistHistory,
-    playHistoryStore.albumHistory,
-    playHistoryStore.podcastHistory,
-    playHistoryStore.podcastRadioHistory
+    playHistoryStore.albumHistory
   ],
   async () => {
     if (hasLoaded.value) {

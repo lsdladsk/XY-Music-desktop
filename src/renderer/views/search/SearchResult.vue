@@ -168,27 +168,9 @@
                   class="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"
                 >
                   <template v-for="(list, key) in searchDetail" :key="key">
-                    <template
-                      v-if="
-                        key.toString() !== 'songs' &&
-                        key.toString() !== 'djRadios' &&
-                        key.toString() !== 'mvs'
-                      "
-                    >
+                    <template v-if="key.toString() !== 'songs' && key.toString() !== 'mvs'">
                       <div
                         v-for="(item, index) in list"
-                        :key="item.id"
-                        class="animate-item"
-                        :style="{ animationDelay: calculateAnimationDelay(index % 30, 0.04) }"
-                      >
-                        <search-item :item="item" />
-                      </div>
-                    </template>
-
-                    <!-- Handle djRadios specifically if they are in searchDetail -->
-                    <template v-if="key.toString() === 'djRadios'">
-                      <div
-                        v-for="(item, index) in searchDetail.djRadios"
                         :key="item.id"
                         class="animate-item"
                         :style="{ animationDelay: calculateAnimationDelay(index % 30, 0.04) }"
@@ -404,13 +386,6 @@ const loadSearch = async (isLoadMore = false) => {
       type: 'playlist'
     }));
 
-    const djRadios = (data.result.djRadios || []).map((item: any) => ({
-      ...item,
-      picUrl: item.picUrl,
-      desc: item.dj.nickname,
-      type: 'djRadio'
-    }));
-
     songs.forEach((item: any) => {
       item.picUrl = item.al.picUrl;
       item.artists = item.ar;
@@ -425,17 +400,15 @@ const loadSearch = async (isLoadMore = false) => {
       searchDetail.value.albums = [...(searchDetail.value.albums || []), ...albums];
       searchDetail.value.mvs = [...(searchDetail.value.mvs || []), ...mvs];
       searchDetail.value.playlists = [...(searchDetail.value.playlists || []), ...playlists];
-      searchDetail.value.djRadios = [...(searchDetail.value.djRadios || []), ...djRadios];
     } else {
-      searchDetail.value = { songs, albums, mvs, playlists, djRadios };
+      searchDetail.value = { songs, albums, mvs, playlists };
     }
 
     hasMore.value =
       songs.length === ITEMS_PER_PAGE ||
       albums.length === ITEMS_PER_PAGE ||
       mvs.length === ITEMS_PER_PAGE ||
-      playlists.length === ITEMS_PER_PAGE ||
-      djRadios.length === ITEMS_PER_PAGE;
+      playlists.length === ITEMS_PER_PAGE;
 
     page.value++;
   } catch (error) {

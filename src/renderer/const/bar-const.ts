@@ -37,10 +37,6 @@ export const SEARCH_TYPES = [
   {
     label: 'search.search.mv', // MV
     key: 1004
-  },
-  {
-    label: 'search.search.djradio', // 电台
-    key: 1009
   }
 ];
 
@@ -49,6 +45,5 @@ export const SEARCH_TYPE = {
   ALBUM: 10, // 专辑
   ARTIST: 100, // 歌手
   PLAYLIST: 1000, // 歌单
-  MV: 1004, // MV
-  DJ_RADIO: 1009 // 电台
+  MV: 1004 // MV
 } as const;

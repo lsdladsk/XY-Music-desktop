@@ -502,14 +502,6 @@ const quickNavItems = computed(() => {
       show: true
     },
     {
-      key: 'podcast',
-      label: t('podcast.podcast'),
-      icon: 'ri-radio-2-line',
-      active: false,
-      action: () => router.push('/podcast'),
-      show: true
-    },
-    {
       key: 'mv',
       label: t('comp.mv'),
       icon: 'ri-movie-2-line',

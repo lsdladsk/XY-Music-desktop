@@ -68,18 +68,6 @@ const layoutRouter = [
     component: () => import('@/views/mv/index.vue')
   },
   {
-    path: '/podcast',
-    name: 'podcast',
-    meta: {
-      title: 'podcast.podcast',
-      icon: 'ri-radio-fill',
-      keepAlive: true,
-      isMobile: false,
-      back: true
-    },
-    component: () => import('@/views/podcast/index.vue')
-  },
-  {
     path: '/history',
     name: 'history',
     component: () => import('@/views/historyAndFavorite/index.vue'),

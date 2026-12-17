@@ -67,7 +67,6 @@ import { useRouter } from 'vue-router';
 import { navigateToMusicList } from '@/components/common/MusicListNavigator';
 import MvPlayer from '@/components/MvPlayer.vue';
 import { usePlayerStore } from '@/store/modules/player';
-import { usePlayHistoryStore } from '@/store/modules/playHistory';
 import { IMvItem } from '@/types/mv';
 import { getImgUrl } from '@/utils';
 
@@ -86,7 +85,6 @@ const showPop = ref(false);
 
 const playerStore = usePlayerStore();
 const router = useRouter();
-const playHistoryStore = usePlayHistoryStore();
 
 const getCurrentMv = () => {
   return {
@@ -119,18 +117,6 @@ const handleClick = async () => {
     });
   } else if (props.item.type === 'mv') {
     handleShowMv();
-  } else if (props.item.type === 'djRadio') {
-    playHistoryStore.addPodcastRadio({
-      id: props.item.id,
-      name: props.item.name,
-      picUrl: props.item.picUrl,
-      dj: props.item.dj,
-      type: 'djRadio'
-    });
-    router.push({
-      name: 'podcastRadio',
-      params: { id: props.item.id }
-    });
   }
 };
 
