@@ -60,9 +60,6 @@ request.interceptors.request.use(
       if (proxyConfig?.enable && ['http', 'https'].includes(proxyConfig?.protocol)) {
         config.params.proxy = `${proxyConfig.protocol}://${proxyConfig.host}:${proxyConfig.port}`;
       }
-      if (setData.enableRealIP && setData.realIP) {
-        config.params.realIP = setData.realIP;
-      }
     }
 
     return config;

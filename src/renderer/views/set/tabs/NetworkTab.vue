@@ -29,27 +29,6 @@
       </template>
     </setting-item>
 
-    <setting-item
-      :title="t('settings.network.realIP')"
-      :description="t('settings.network.realIPDesc')"
-    >
-      <template #action>
-        <div class="flex items-center gap-2 max-md:flex-wrap">
-          <n-switch v-model:value="setData.enableRealIP">
-            <template #checked>{{ t('common.on') }}</template>
-            <template #unchecked>{{ t('common.off') }}</template>
-          </n-switch>
-          <s-input
-            v-if="setData.enableRealIP"
-            v-model="setData.realIP"
-            placeholder="realIP"
-            width="w-[200px] max-md:w-full"
-            @blur="validateAndSaveRealIP"
-          />
-        </div>
-      </template>
-    </setting-item>
-
     <proxy-settings
       v-model:show="showProxyModal"
       :config="proxyForm"
@@ -99,26 +78,4 @@ const handleProxyConfirm = async (proxyConfig: any) => {
   };
   message.success(t('settings.network.messages.proxySuccess'));
 };
-
-const validateAndSaveRealIP = () => {
-  const ipRegex = /^(\d{1,3}\.){3}\d{1,3}$/;
-  if (!setData.value.realIP || ipRegex.test(setData.value.realIP)) {
-    setData.value = { ...setData.value, realIP: setData.value.realIP, enableRealIP: true };
-    if (setData.value.realIP) {
-      message.success(t('settings.network.messages.realIPSuccess'));
-    }
-  } else {
-    message.error(t('settings.network.messages.realIPError'));
-    setData.value = { ...setData.value, realIP: '' };
-  }
-};
-
-watch(
-  () => setData.value.enableRealIP,
-  (newVal) => {
-    if (!newVal) {
-      setData.value = { ...setData.value, realIP: '', enableRealIP: false };
-    }
-  }
-);
 </script>

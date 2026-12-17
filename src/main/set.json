@@ -6,8 +6,6 @@
     "host": "127.0.0.1",
     "port": 7890
   },
-  "enableRealIP": false,
-  "realIP": "",
   "noAnimate": false,
   "animationSpeed": 1,
   "author": "Alger",
@@ -22,7 +20,7 @@
   "singleSongPlayMode": "replace",
   "downloadPath": "",
   "language": "zh-CN",
-  "alwaysShowDownloadButton": false,
+  "alwaysShowDownloadButton": true,
   "unlimitedDownload": false,
   "enableMusicUnblock": true,
   "enabledMusicSources": ["migu", "kugou", "pyncmd"],

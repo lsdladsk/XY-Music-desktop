@@ -164,10 +164,7 @@ const downloadingCount = computed(() => downloadStore.downloadingCount);
 const navigateToDownloads = () => {
   router.push('/downloads');
 };
-const showDownloadButton = computed(
-  () =>
-    isElectron && (settingsStore.setData?.alwaysShowDownloadButton || downloadingCount.value > 0)
-);
+const showDownloadButton = computed(() => isElectron);
 // ── 心动模式 ─────────────────────────────────────────
 const isIntelligenceMode = computed(() => intelligenceModeStore.isIntelligenceMode);
 const showIntelligenceBtn = computed(() => false);
