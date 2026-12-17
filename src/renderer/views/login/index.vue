@@ -145,7 +145,7 @@ const loginPhone = async () => {
       // 把云端记录/心动模式等入口一直判成无权限
       userStore.setLoginType('token');
       setTimeout(() => {
-        router.push('/user');
+        router.push('/');
       }, 1000);
     } else {
       message.error(t('login.message.phoneLoginFailed'));
@@ -189,7 +189,7 @@ const handleLoginSuccess = (userProfile: any, loginType: string) => {
   }
 
   setTimeout(() => {
-    router.push('/user');
+    router.push('/');
   }, 1000);
 };
 
