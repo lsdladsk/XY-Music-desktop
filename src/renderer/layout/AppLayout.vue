@@ -103,7 +103,7 @@ const playerStore = usePlayerStore();
 const settingsStore = useSettingsStore();
 const menuStore = useMenuStore();
 
-const isPlay = computed(() => playerStore.playMusic && playerStore.playMusic.id);
+const isPlay = computed(() => !!playerStore.playMusic?.id && playerStore.playList.length > 0);
 const route = useRoute();
 
 // 判断当前路由是否应该在移动端显示AppMenu

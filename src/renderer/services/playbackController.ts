@@ -498,10 +498,28 @@ export const setupUrlExpiredHandler = (): void => {
 export const initializePlayState = async (): Promise<void> => {
   const gen = getCurrentGeneration();
   const playerCore = await getPlayerCoreStore();
+  const playlist = await getPlaylistStore();
   const settingsStore = await getSettingsStore();
   if (gen !== 0 || gen !== getCurrentGeneration()) return;
   audioService.setPlaybackRate(playerCore.playbackRate);
   audioService.setVolume(playerCore.isMuted ? 0 : playerCore.volume);
+
+  // 播放列表为空时，丢弃上次残留的当前歌曲，避免出现“列表为空但播放栏仍显示旧歌”
+  if (playerCore.playMusic?.id && playlist.playList.length === 0) {
+    console.log('[playbackController] 播放列表为空，清除残留的当前歌曲');
+    playerCore.playMusic = {} as SongResult;
+    playerCore.playMusicUrl = '';
+    playerCore.play = false;
+    playerCore.isPlay = false;
+    playerCore.userPlayIntent = false;
+    try {
+      localStorage.removeItem('currentPlayMusic');
+      localStorage.removeItem('currentPlayMusicUrl');
+      localStorage.removeItem('playProgress');
+    } catch (e) {
+      console.warn('[playbackController] 清理残留播放状态失败:', e);
+    }
+  }
 
   if (!playerCore.playMusic?.id) {
     console.log('[playbackController] 没有保存的播放状态，跳过初始化');
