@@ -11,6 +11,8 @@ import type { ILyric, ILyricText, SongResult } from '@/types/music';
 import { isElectron } from '@/utils';
 import { alignLyricTranslations, parsePlayerLyrics } from '@/utils/lyricUtils';
 
+import { localUrlToFilePath, normalizeLocalUrl } from '../../shared/localUrl';
+
 const { message } = createDiscreteApi(['message']);
 
 /** 未配置音源提醒节流：切歌连播时不要每首都弹 */
@@ -109,8 +111,9 @@ export const getSongUrl = async (
     ensureRequestValid();
 
     if (songData.playMusicUrl) {
-      if (isDownloaded) return songData.playMusicUrl;
-      return await resolveCachedPlaybackUrl(songData.playMusicUrl, songData);
+      const localUrl = normalizeLocalUrl(songData.playMusicUrl);
+      if (isDownloaded) return localUrl;
+      return await resolveCachedPlaybackUrl(localUrl, songData);
     }
 
     const result = await resolveSong(cloneDeep(songData), { isDownload: isDownloaded });
@@ -161,7 +164,7 @@ const MAX_LYRIC_CACHE_ENTRIES = 30;
 /** 加载歌词，预加载与当前播放共用正在加载和已解析的结果。 */
 export const loadLrc = (id: string | number, playMusicUrl?: string): Promise<ILyric> => {
   const numericId = Number(id);
-  const localUrl = isElectron && playMusicUrl?.startsWith('local:///') ? playMusicUrl : undefined;
+  const localUrl = isElectron && playMusicUrl?.startsWith('local://') ? playMusicUrl : undefined;
   if (!localUrl && (!Number.isSafeInteger(numericId) || numericId <= 0)) {
     return Promise.resolve({ lrcTimeArray: [], lrcArray: [], hasWordByWord: false });
   }
@@ -184,8 +187,7 @@ export const loadLrc = (id: string | number, playMusicUrl?: string): Promise<ILy
 async function fetchLrc(numericId: number, localUrl?: string): Promise<ILyric> {
   let lyricData: unknown;
   if (localUrl) {
-    let filePath = decodeURIComponent(localUrl.replace('local:///', ''));
-    if (/^\/[a-zA-Z]:\//.test(filePath)) filePath = filePath.slice(1);
+    const filePath = localUrlToFilePath(localUrl) || '';
     let embeddedLyrics: string | null = null;
     try {
       embeddedLyrics = await window.api.getEmbeddedLyrics(filePath);

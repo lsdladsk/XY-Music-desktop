@@ -15,15 +15,13 @@
 
 <script lang="ts" setup>
 import type { MenuOption } from 'naive-ui';
-import { createDiscreteApi, NDropdown, NEllipsis, NImage } from 'naive-ui';
-import { computed, h, inject } from 'vue';
+import { NDropdown, NEllipsis, NImage } from 'naive-ui';
+import { computed, h } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import { usePlayerStore, useUserStore } from '@/store';
+import { usePlayerStore } from '@/store';
 import type { SongResult } from '@/types/music';
 import { getImgUrl, isElectron } from '@/utils';
-
-const { message } = createDiscreteApi(['message']);
 
 const { t } = useI18n();
 
@@ -44,15 +42,11 @@ const emits = defineEmits([
   'play-next',
   'download',
   'download-lyric',
-  'add-to-playlist',
   'toggle-favorite',
   'toggle-dislike',
   'remove'
 ]);
 
-const openPlaylistDrawer = inject<(songId: number | string) => void>('openPlaylistDrawer');
-
-const userStore = useUserStore();
 const playerStore = usePlayerStore();
 
 // 本地歌曲：移除菜单项显示"从本地列表移除"而非"从歌单中删除"（#713）
@@ -172,12 +166,6 @@ const dropdownOptions = computed<MenuOption[]>(() => {
       label: t('songItem.menu.downloadLyric'),
       key: 'downloadLyric',
       icon: () => h('i', { class: 'iconfont ri-file-text-line' })
-    },
-    {
-      // 不做灰色禁用：点击时提示不可用原因，避免用户不知道"为什么用不了"（#706）
-      label: t('songItem.menu.addToPlaylist'),
-      key: 'addToPlaylist',
-      icon: () => h('i', { class: 'iconfont ri-folder-add-line' })
     }
   ];
 
@@ -216,13 +204,6 @@ const handleSelect = (key: string | number) => {
       break;
     case 'comment':
       playerStore.openCommentDrawer(props.item);
-      break;
-    case 'addToPlaylist':
-      if (!userStore.hasRealAuth) {
-        message.warning(t('songItem.message.addToPlaylistNeedLogin'));
-        break;
-      }
-      openPlaylistDrawer?.(props.item.id);
       break;
     case 'play':
       emits('play');

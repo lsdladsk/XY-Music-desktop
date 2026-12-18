@@ -10,5 +10,6 @@ export default {
   downloading: 'ダウンロード中です。しばらくお待ちください...',
   selectSongsFirst: 'まずダウンロードする楽曲を選択してください',
   descending: '降順',
-  ascending: '昇順'
+  ascending: '昇順',
+  unfavorite: 'お気に入りから削除'
 };

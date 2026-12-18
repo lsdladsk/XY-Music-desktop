@@ -124,7 +124,19 @@
               :selected="selectedSongs.includes(song.id as number)"
               @play="handlePlay"
               @select="handleSelect"
-            />
+            >
+              <template #operating-extra>
+                <button
+                  v-if="!isSelecting"
+                  class="favorite-unlike"
+                  :title="t('favorite.unfavorite')"
+                  :aria-label="t('favorite.unfavorite')"
+                  @click.stop="handleUnfavorite(song)"
+                >
+                  <i class="iconfont icon-likefill" />
+                </button>
+              </template>
+            </song-item>
           </div>
 
           <!-- 未渲染项占位 -->
@@ -356,6 +368,11 @@ const handlePlay = (song: SongResult) => {
   playerStore.prepareSongPlayback(song, favoriteSongs.value);
 };
 
+/** 单曲取消收藏：从收藏列表移除，收藏页会随 favoriteList 变化自动刷新 */
+const handleUnfavorite = async (song: SongResult) => {
+  await playerStore.removeFromFavorite(song.id);
+};
+
 const getItemAnimationDelay = (index: number) => {
   return setAnimationDelay(index, 30);
 };
@@ -390,5 +407,27 @@ const handleSelectAll = (checked: boolean) => {
 </script>
 
 <style lang="scss" scoped>
-/* Scoped styles kept minimal as we use Tailwind classes */
+.favorite-unlike {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-left: 6px;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  color: #ef4444;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.favorite-unlike:hover {
+  background: #fef2f2;
+}
+.dark .favorite-unlike:hover {
+  background: rgba(239, 68, 68, 0.12);
+}
+.favorite-unlike .iconfont {
+  font-size: 18px;
+}
 </style>
