@@ -133,38 +133,7 @@
                   :aria-label="t('favorite.unfavorite')"
                   @click.stop="handleUnfavorite(song)"
                 >
-                  <!-- 破碎的心：中间一道斜向裂口，上下两半微微分开，表示取消收藏 -->
-                  <svg
-                    class="favorite-unlike__heart"
-                    viewBox="0 0 24 24"
-                    width="19"
-                    height="19"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <defs>
-                      <clipPath id="fav-heart-upper">
-                        <polygon points="0,0 24,0 24,18 0,6" />
-                      </clipPath>
-                      <clipPath id="fav-heart-lower">
-                        <polygon points="0,6 24,18 24,24 0,24" />
-                      </clipPath>
-                    </defs>
-                    <g clip-path="url(#fav-heart-upper)">
-                      <path
-                        transform="translate(0 -1.6)"
-                        fill="currentColor"
-                        d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
-                      />
-                    </g>
-                    <g clip-path="url(#fav-heart-lower)">
-                      <path
-                        transform="translate(0 1.6)"
-                        fill="currentColor"
-                        d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
-                      />
-                    </g>
-                  </svg>
+                  <i class="iconfont icon-likefill" />
                 </button>
               </template>
             </song-item>
@@ -458,8 +427,7 @@ const handleSelectAll = (checked: boolean) => {
 .dark .favorite-unlike:hover {
   background: rgba(239, 68, 68, 0.12);
 }
-.favorite-unlike__heart {
-  display: block;
-  flex-shrink: 0;
+.favorite-unlike .iconfont {
+  font-size: 18px;
 }
 </style>
