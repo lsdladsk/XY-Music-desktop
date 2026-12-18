@@ -51,6 +51,23 @@ export default {
       '该歌曲需要解析音源，但你还没有配置任何可用音源。请到 设置 → 播放 → 配置音源 里启用音源或导入音源插件',
     customApiError: '自定义API请求出错，正在尝试使用内置音源...'
   },
+  comments: {
+    entry: '评论',
+    title: '评论',
+    source: '评论来自网易云，换源播放时音频版本可能与评论不一致',
+    total: '共 {count} 条评论',
+    empty: '暂无评论',
+    noSong: '当前没有播放中的歌曲',
+    loadFailed: '评论加载失败',
+    retry: '重试',
+    loading: '加载中...',
+    loadMore: '加载更多',
+    noMore: '没有更多评论了',
+    justNow: '刚刚',
+    minutesAgo: '{count} 分钟前',
+    hoursAgo: '{count} 小时前',
+    daysAgo: '{count} 天前'
+  },
   playBar: {
     hidePlayBar: '隐藏播放栏',
     showPlayBar: '显示播放栏',

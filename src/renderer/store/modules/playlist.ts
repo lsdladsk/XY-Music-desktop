@@ -43,6 +43,7 @@ export const usePlaylistStore = defineStore(
     const playMode = ref(0);
     const originalPlayList = shallowRef<SongResult[]>([]);
     const playListDrawerVisible = ref(false);
+    const commentDrawerVisible = ref(false);
 
     // 连续失败计数器（用于防止无限循环）
     const consecutiveFailCount = ref(0);
@@ -672,6 +673,13 @@ export const usePlaylistStore = defineStore(
       playListDrawerVisible.value = value;
     };
 
+    /**
+     * 设置评论抽屉显示状态
+     */
+    const setCommentDrawerVisible = (value: boolean) => {
+      commentDrawerVisible.value = value;
+    };
+
     const setPlay = async (song: SongResult): Promise<boolean> => {
       if (!song?.id) return false;
       navigationGeneration++;
@@ -730,6 +738,7 @@ export const usePlaylistStore = defineStore(
       playMode,
       originalPlayList,
       playListDrawerVisible,
+      commentDrawerVisible,
 
       // Computed
       currentPlayList,
@@ -749,6 +758,7 @@ export const usePlaylistStore = defineStore(
       nextPlayOnEnd,
       prevPlay,
       setPlayListDrawerVisible,
+      setCommentDrawerVisible,
       setPlay,
       initializePlaylist,
       fetchSongs,

@@ -52,6 +52,24 @@ export default {
       'この曲には音源が必要ですが、利用可能な音源が設定されていません。設定 → 再生 → 音源設定 で有効化またはインポートしてください',
     customApiError: 'カスタムAPIのリクエストでエラーが発生しました。内蔵音源を試しています...'
   },
+  comments: {
+    entry: 'コメント',
+    title: 'コメント',
+    source:
+      'コメントはNetEase Cloud Musicから取得しています。音源を切り替えると、音声のバージョンがコメントと異なる場合があります。',
+    total: '全 {count} 件のコメント',
+    empty: 'コメントはありません',
+    noSong: '再生中の曲がありません',
+    loadFailed: 'コメントの読み込みに失敗しました',
+    retry: '再試行',
+    loading: '読み込み中...',
+    loadMore: 'さらに読み込む',
+    noMore: 'これ以上コメントはありません',
+    justNow: 'たった今',
+    minutesAgo: '{count} 分前',
+    hoursAgo: '{count} 時間前',
+    daysAgo: '{count} 日前'
+  },
   playBar: {
     hidePlayBar: 'プレイバーを隠す',
     showPlayBar: 'プレイバーを表示',

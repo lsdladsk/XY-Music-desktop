@@ -62,11 +62,13 @@
     <sleep-timer-top v-if="!settingsStore.isMobile" />
     <!-- 播放列表抽屉 -->
     <playing-list-drawer />
+    <!-- 评论区抽屉 -->
+    <comment-drawer />
   </div>
 </template>
 
 <script lang="ts" setup>
-import { computed, defineAsyncComponent, onMounted, provide, ref } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onMounted, provide, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 
@@ -108,6 +110,7 @@ const MobilePlayBar = defineAsyncComponent(() => import('@/components/player/Mob
 const PlayingListDrawer = defineAsyncComponent(
   () => import('@/components/player/PlayingListDrawer.vue')
 );
+const CommentDrawer = defineAsyncComponent(() => import('@/components/player/CommentDrawer.vue'));
 const PlaylistDrawer = defineAsyncComponent(() => import('@/components/common/PlaylistDrawer.vue'));
 
 const { t } = useI18n();
@@ -160,6 +163,14 @@ onMounted(() => {
     localStorage.removeItem('pendingAddToPlaylistSongId');
     nextTick(() => {
       openPlaylistDrawer(Number(pendingSongId));
+    });
+  }
+
+  // Mini 模式下点了评论会恢复主窗口，这里接力打开评论抽屉
+  if (localStorage.getItem('pendingOpenCommentDrawer') === '1') {
+    localStorage.removeItem('pendingOpenCommentDrawer');
+    nextTick(() => {
+      playerStore.setCommentDrawerVisible(true);
     });
   }
 });

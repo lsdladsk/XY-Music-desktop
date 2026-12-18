@@ -170,6 +170,17 @@
       <n-tooltip trigger="hover" :z-index="9999999">
         <template #trigger>
           <i
+            class="iconfont ri-chat-3-line hover:text-green-500 transition-colors"
+            :class="{ 'disabled-icon': !playMusic?.id }"
+            @click.stop="playMusic?.id && openCommentDrawer()"
+          ></i>
+        </template>
+        {{ t('player.comments.entry') }}
+      </n-tooltip>
+
+      <n-tooltip trigger="hover" :z-index="9999999">
+        <template #trigger>
+          <i
             class="iconfont icon-list text-2xl hover:text-green-500 transition-colors cursor-pointer"
             @click="openPlayListDrawer"
           ></i>
@@ -352,6 +363,10 @@ const handleArtistClick = (id: number) => {
 
 const openPlayListDrawer = () => {
   playerStore.setPlayListDrawerVisible(true);
+};
+
+const openCommentDrawer = () => {
+  playerStore.setCommentDrawerVisible(true);
 };
 </script>
 

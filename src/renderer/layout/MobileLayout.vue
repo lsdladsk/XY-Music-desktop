@@ -25,6 +25,8 @@
     <!-- 其他弹窗/抽屉 -->
     <playlist-drawer v-model="showPlaylistDrawer" :song-id="currentSongId" />
     <playing-list-drawer />
+    <!-- 评论区抽屉 -->
+    <comment-drawer />
   </div>
 </template>
 
@@ -43,6 +45,7 @@ const MobilePlayBar = defineAsyncComponent(() => import('@/components/player/Mob
 const PlayingListDrawer = defineAsyncComponent(
   () => import('@/components/player/PlayingListDrawer.vue')
 );
+const CommentDrawer = defineAsyncComponent(() => import('@/components/player/CommentDrawer.vue'));
 const PlaylistDrawer = defineAsyncComponent(() => import('@/components/common/PlaylistDrawer.vue'));
 
 const props = defineProps<{

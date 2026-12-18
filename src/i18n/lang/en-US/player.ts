@@ -52,6 +52,24 @@ export default {
       'This song needs a music source, but none is configured. Go to Settings → Playback → Music Sources to enable or import one',
     customApiError: 'Custom API request error, trying built-in sources...'
   },
+  comments: {
+    entry: 'Comments',
+    title: 'Comments',
+    source:
+      'Comments are from NetEase Cloud Music. The audio version may differ from the comments after switching sources.',
+    total: '{count} comments',
+    empty: 'No comments yet',
+    noSong: 'No song is currently playing',
+    loadFailed: 'Failed to load comments',
+    retry: 'Retry',
+    loading: 'Loading...',
+    loadMore: 'Load more',
+    noMore: 'No more comments',
+    justNow: 'Just now',
+    minutesAgo: '{count} minutes ago',
+    hoursAgo: '{count} hours ago',
+    daysAgo: '{count} days ago'
+  },
   playBar: {
     hidePlayBar: 'Hide play bar',
     showPlayBar: 'Show play bar',

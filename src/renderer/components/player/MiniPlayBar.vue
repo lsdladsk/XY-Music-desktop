@@ -76,6 +76,11 @@
           </div>
         </n-popover>
 
+        <!-- 评论按钮 -->
+        <div v-if="!component" class="function-button" @click="openCommentDrawer">
+          <i class="iconfont ri-chat-3-line"></i>
+        </div>
+
         <!-- 播放列表按钮 -->
         <div v-if="!component" class="function-button" @click="togglePlaylist">
           <i class="iconfont icon-list"></i>
@@ -201,6 +206,17 @@ provide('openPlaylistDrawer', (songId: number) => {
   localStorage.setItem('pendingAddToPlaylistSongId', String(songId));
   window.api.restore();
 });
+
+// 打开评论抽屉：迷你窗口容不下抽屉，先恢复主窗口，由 AppLayout 接力打开
+const openCommentDrawer = () => {
+  if (settingsStore.isMiniMode) {
+    localStorage.setItem('pendingOpenCommentDrawer', '1');
+    clearMiniModeBodyStyles();
+    window.api.restore();
+    return;
+  }
+  playerStore.setCommentDrawerVisible(true);
+};
 
 // 切换播放列表显示/隐藏
 const togglePlaylist = () => {

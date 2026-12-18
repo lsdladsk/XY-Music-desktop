@@ -52,6 +52,24 @@ export default {
       '이 곡은 음원이 필요하지만 사용 가능한 음원이 설정되지 않았습니다. 설정 → 재생 → 음원 설정에서 활성화하거나 가져오세요',
     customApiError: '사용자 정의 API 요청 오류, 기본 음원을 시도합니다...'
   },
+  comments: {
+    entry: '댓글',
+    title: '댓글',
+    source:
+      '댓글은 NetEase Cloud Music에서 가져옵니다. 음원을 전환하면 댓글과 오디오 버전이 다를 수 있습니다.',
+    total: '총 {count}개의 댓글',
+    empty: '아직 댓글이 없습니다',
+    noSong: '현재 재생 중인 곡이 없습니다',
+    loadFailed: '댓글을 불러오지 못했습니다',
+    retry: '다시 시도',
+    loading: '불러오는 중...',
+    loadMore: '더 불러오기',
+    noMore: '더 이상 댓글이 없습니다',
+    justNow: '방금 전',
+    minutesAgo: '{count}분 전',
+    hoursAgo: '{count}시간 전',
+    daysAgo: '{count}일 전'
+  },
   playBar: {
     hidePlayBar: '재생 막대 숨기기',
     showPlayBar: '재생 막대 표시',

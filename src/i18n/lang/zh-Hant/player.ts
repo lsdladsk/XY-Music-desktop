@@ -51,6 +51,23 @@ export default {
       '該歌曲需要解析音源，但你還沒有配置任何可用音源。請到 設定 → 播放 → 配置音源 裡啟用音源或匯入音源插件',
     customApiError: '自定義API請求出錯，正在嘗試使用內置音源...'
   },
+  comments: {
+    entry: '評論',
+    title: '評論',
+    source: '評論來自網易雲，換源播放時音訊版本可能與評論不一致',
+    total: '共 {count} 條評論',
+    empty: '暫無評論',
+    noSong: '目前沒有播放中的歌曲',
+    loadFailed: '評論載入失敗',
+    retry: '重試',
+    loading: '載入中...',
+    loadMore: '載入更多',
+    noMore: '沒有更多評論了',
+    justNow: '剛剛',
+    minutesAgo: '{count} 分鐘前',
+    hoursAgo: '{count} 小時前',
+    daysAgo: '{count} 天前'
+  },
   playBar: {
     hidePlayBar: '隱藏播放欄',
     showPlayBar: '顯示播放欄',

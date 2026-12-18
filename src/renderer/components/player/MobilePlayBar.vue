@@ -46,6 +46,7 @@
         <div class="mini-control-btn play" @click="playMusicEvent">
           <i class="iconfont icon" :class="play ? 'icon-stop' : 'icon-play'"></i>
         </div>
+        <i class="iconfont ri-chat-3-line mini-list-icon" @click="openCommentDrawer"></i>
         <i class="iconfont icon-list mini-list-icon" @click="openPlayListDrawer"></i>
       </div>
     </div>
@@ -101,6 +102,10 @@ watch(
 
 const openPlayListDrawer = () => {
   playerStore.setPlayListDrawerVisible(true);
+};
+
+const openCommentDrawer = () => {
+  playerStore.setCommentDrawerVisible(true);
 };
 
 // 滑动切歌
