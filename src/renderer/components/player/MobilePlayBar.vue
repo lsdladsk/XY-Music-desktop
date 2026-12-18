@@ -20,7 +20,7 @@
     <!-- Mini模式 - 在musicFullVisible为false时显示 -->
     <div v-if="!playerStore.musicFull" class="mobile-mini-controls">
       <!-- 歌曲信息 -->
-      <div class="mini-song-info">
+      <div class="mini-song-info" @click="setMusicFull">
         <n-image
           :src="getImgUrl(playMusic?.picUrl, '100y100')"
           class="mini-song-cover"
@@ -85,6 +85,13 @@ const background = ref('#000');
 
 // 全屏播放器
 const MusicFullRef = ref<any>(null);
+
+const setMusicFull = () => {
+  playerStore.setMusicFull(!playerStore.musicFull);
+  if (playerStore.musicFull) {
+    settingsStore.showArtistDrawer = false;
+  }
+};
 
 watch(
   () => playerStore.musicFull,

@@ -5,7 +5,7 @@
   >
     <div class="mini-bar-container">
       <!-- 专辑封面 -->
-      <div class="album-cover">
+      <div class="album-cover" @click="setMusicFull">
         <n-image
           :src="getImgUrl(playMusic?.picUrl, '100y100')"
           fallback-src="/placeholder.png"
@@ -15,7 +15,7 @@
       </div>
 
       <!-- 歌曲信息 -->
-      <div class="song-info">
+      <div class="song-info" @click="setMusicFull">
         <div class="song-title" v-html="playMusic?.name || '未播放'"></div>
         <div class="song-artist">
           <span
@@ -299,6 +299,11 @@ const handleProgressHover = (e: MouseEvent) => {
 
 const handleProgressLeave = () => {
   isHovering.value = false;
+};
+
+// 切换到完整播放器
+const setMusicFull = () => {
+  playerStore.setMusicFull(true);
 };
 </script>
 
