@@ -16,7 +16,8 @@
 import useIndexedDB, { type StoreConfig } from '@/hooks/IndexDBHook';
 
 const DB_NAME = 'musicDB';
-const DB_VERSION = 3;
+// v4：新增 music_source_success（成功音源记库，供并行竞速优先命中）
+const DB_VERSION = 4;
 const DB_OPEN_TIMEOUT = 3000;
 const MAX_MEMORY_ENTRIES = 1000;
 
@@ -25,7 +26,8 @@ type MusicStoreName =
   | 'music_lyric'
   | 'api_cache'
   | 'music_url_cache'
-  | 'music_failed_cache';
+  | 'music_failed_cache'
+  | 'music_source_success';
 type MusicDBStores = Record<MusicStoreName, Record<string, any>>;
 
 const stores: StoreConfig<MusicStoreName>[] = [
@@ -33,7 +35,8 @@ const stores: StoreConfig<MusicStoreName>[] = [
   { name: 'music_lyric', keyPath: 'id' },
   { name: 'api_cache', keyPath: 'id' },
   { name: 'music_url_cache', keyPath: 'id' },
-  { name: 'music_failed_cache', keyPath: 'id' }
+  { name: 'music_failed_cache', keyPath: 'id' },
+  { name: 'music_source_success', keyPath: 'id' }
 ];
 
 const openMusicDB = () =>

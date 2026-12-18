@@ -21,6 +21,7 @@ import { inferPluginAudioFormat, qualityToBitrate } from '../musicSourcePluginPr
 import { MusicResolveCache } from './cache';
 import { probeMediaDuration } from './mediaProbe';
 import { useMusicSourceRegistry } from './registry';
+import { prioritizeByHistory, recordFailure, recordSuccess } from './successSourceRegistry';
 import type { MediaVerdict, MediaVerifier, ResolveAttempt, ResolveSongResult } from './types';
 
 const STAGE_BUDGET_MS = 15_000;
@@ -219,15 +220,28 @@ export const resolveSong = async (
     const netease = findProvider('netease');
     candidates = netease && netease.available !== false ? [netease] : [];
   }
+
+  // 历史成功源优先：把"这首歌上次能播的音源"排到最前（并行下更早命中）
+  const preferredOrder = await prioritizeByHistory(songId, candidates);
+  const byKey = new Map(candidates.map((provider) => [provider.key, provider]));
+  candidates = preferredOrder
+    .map((key) => byKey.get(key))
+    .filter((provider): provider is NonNullable<typeof provider> => Boolean(provider));
+
   const attempts: ResolveAttempt[] = [];
   const chainStart = Date.now();
-  const chainDeadline = chainStart + CHAIN_BUDGET_MS;
+  const attemptByKey = new Map<string, ResolveAttempt>();
+  const recordAttempt = (attempt: ResolveAttempt) => {
+    attempts.push(attempt);
+    attemptByKey.set(attempt.providerKey, attempt);
+  };
   const verify = createMediaVerifier(song);
 
+  // 失败缓存/总预算超时的源不再发起真实解析，先记入归因
+  const active: typeof candidates = [];
   for (const provider of candidates) {
-    const stageStart = Date.now();
-    if (stageStart >= chainDeadline) {
-      attempts.push({
+    if (Date.now() >= chainStart + CHAIN_BUDGET_MS) {
+      recordAttempt({
         providerKey: provider.key,
         ok: false,
         reason: 'timeout',
@@ -235,32 +249,40 @@ export const resolveSong = async (
       });
       continue;
     }
-
     if (MusicResolveCache.isInFailedCache(songId, provider.key)) {
-      attempts.push({ providerKey: provider.key, ok: false, reason: 'skipped' });
+      recordAttempt({ providerKey: provider.key, ok: false, reason: 'skipped' });
       continue;
     }
+    active.push(provider);
+  }
 
+  /**
+   * 单源解析任务：返回成功结果；失败返回 null 并把归因写入 attemptByKey。
+   * 每个源独立超时（STAGE_BUDGET_MS），成功也走同一套时长/有效性校验。
+   */
+  const runProvider = async (provider: (typeof candidates)[number]) => {
+    const stageStart = Date.now();
     try {
       const raw = await withTimeout(
         provider.resolve(song, quality, { isDownload: options.isDownload, verify }),
         STAGE_BUDGET_MS
       );
       if (!raw) {
-        attempts.push({
+        recordAttempt({
           providerKey: provider.key,
           ok: false,
           reason: 'no-source',
           costMs: Date.now() - stageStart
         });
         MusicResolveCache.addFailedCache(songId, provider.key);
-        continue;
+        void recordFailure(songId, provider.key);
+        return null;
       }
 
-      // 校验也纳入单步预算：失效端点/HTML 页/时长对不上当场判失败降级，不进缓存
+      // 校验纳入单步预算：失效端点/HTML 页/时长对不上当场判失败，不进缓存
       const verdict = await withTimeout(verify(raw), STAGE_BUDGET_MS);
       if (!verdict.media) {
-        attempts.push({
+        recordAttempt({
           providerKey: provider.key,
           ok: false,
           reason: 'no-source',
@@ -268,37 +290,15 @@ export const resolveSong = async (
           costMs: Date.now() - stageStart
         });
         MusicResolveCache.addFailedCache(songId, provider.key);
-        continue;
+        void recordFailure(songId, provider.key);
+        return null;
       }
-      const media = verdict.media;
 
-      attempts.push({ providerKey: provider.key, ok: true, costMs: Date.now() - stageStart });
-      const result: ResolveSongResult = {
-        media: {
-          url: buildPluginMediaUrl(media.url, media.headers),
-          format: media.format || inferPluginAudioFormat(media.url, media.br),
-          br: media.br ?? qualityToBitrate(quality),
-          headers: media.headers
-        },
-        providerKey: provider.key,
-        providerName: provider.name,
-        attempts
-      };
-      await MusicResolveCache.setCachedMusicUrl(
-        songId,
-        {
-          url: media.url,
-          format: result.media.format,
-          br: result.media.br,
-          providerKey: provider.key,
-          providerName: provider.name
-        },
-        sourceKeys ?? globalKeys
-      );
-      return result;
+      recordAttempt({ providerKey: provider.key, ok: true, costMs: Date.now() - stageStart });
+      return { provider, media: verdict.media };
     } catch (error) {
       const isTimeout = (error as Error).message === 'timeout';
-      attempts.push({
+      recordAttempt({
         providerKey: provider.key,
         ok: false,
         reason: isTimeout ? 'timeout' : 'error',
@@ -306,9 +306,94 @@ export const resolveSong = async (
         costMs: Date.now() - stageStart
       });
       MusicResolveCache.addFailedCache(songId, provider.key);
+      void recordFailure(songId, provider.key);
+      return null;
     }
+  };
+
+  // 按优先级错峰启动：历史成功源/排序靠前的源先发，其余极短延迟，
+  // 兼顾"并行更快"与"优先用命中率高的源"（首个成功者胜出）。
+  const tasks = active.map(
+    (provider, index) =>
+      new Promise<{
+        provider: (typeof candidates)[number];
+        media: NonNullable<Awaited<ReturnType<typeof runProvider>>>['media'];
+      } | null>((resolve) => {
+        const start = () => {
+          runProvider(provider).then(resolve, () => resolve(null));
+        };
+        if (index === 0) start();
+        else setTimeout(start, Math.min(index * 40, 400));
+      })
+  );
+
+  // 首个成功即返回；全部失败或总预算耗尽则返回 null。
+  // 用哨兵在总预算到点时结束等待，未完成的源结果丢弃（其 attempt 会在完成时补记）。
+  const winner = await Promise.race([
+    new Promise<{ provider: (typeof candidates)[number]; media: any } | null>((resolve) => {
+      let settled = false;
+      for (const task of tasks) {
+        void task.then((result) => {
+          if (!settled && result) {
+            settled = true;
+            resolve(result);
+          }
+        });
+      }
+      void Promise.all(tasks).then(() => {
+        if (!settled) {
+          settled = true;
+          resolve(null);
+        }
+      });
+    }),
+    new Promise<null>((resolve) =>
+      setTimeout(() => resolve(null), Math.max(0, CHAIN_BUDGET_MS - (Date.now() - chainStart)))
+    )
+  ]);
+
+  if (winner) {
+    const { provider, media } = winner;
+    const result: ResolveSongResult = {
+      media: {
+        url: buildPluginMediaUrl(media.url, media.headers),
+        format: media.format || inferPluginAudioFormat(media.url, media.br),
+        br: media.br ?? qualityToBitrate(quality),
+        headers: media.headers
+      },
+      providerKey: provider.key,
+      providerName: provider.name,
+      // 用注册表顺序输出稳定归因，避免并行完成顺序造成面板跳动
+      attempts: candidates
+        .filter((p) => attemptByKey.has(p.key))
+        .map((p) => attemptByKey.get(p.key)!)
+    };
+    await MusicResolveCache.setCachedMusicUrl(
+      songId,
+      {
+        url: media.url,
+        format: result.media.format,
+        br: result.media.br,
+        providerKey: provider.key,
+        providerName: provider.name
+      },
+      sourceKeys ?? globalKeys
+    );
+    void recordSuccess(songId, provider.key, provider.name);
+    return result;
   }
 
+  // 总预算到点时，给尚未完成的源补一条超时归因
+  for (const provider of candidates) {
+    if (!attemptByKey.has(provider.key)) {
+      recordAttempt({
+        providerKey: provider.key,
+        ok: false,
+        reason: 'timeout',
+        detail: 'chain-budget'
+      });
+    }
+  }
   if (attempts.length) {
     console.warn(
       `[resolver] 全部音源未命中: ${song.name}(${songId})`,
