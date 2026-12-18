@@ -15,16 +15,8 @@
             </p>
           </div>
           <div v-if="showControls" class="flex w-fit items-center gap-2">
-            <!-- 模式切换：列表 / 抽卡 -->
+            <!-- 模式切换：抽卡 / 列表 -->
             <div class="mode-switch">
-              <button
-                class="mode-btn"
-                :class="{ 'mode-btn--on': viewMode === 'list' }"
-                @click="switchMode('list')"
-              >
-                <i class="ri-list-check-2" />
-                <span>{{ t('comp.guessYouLike.viewList') }}</span>
-              </button>
               <button
                 class="mode-btn"
                 :class="{ 'mode-btn--on': viewMode === 'card' }"
@@ -33,11 +25,19 @@
                 <i class="ri-stack-line" />
                 <span>{{ t('comp.guessYouLike.viewCard') }}</span>
               </button>
+              <button
+                class="mode-btn"
+                :class="{ 'mode-btn--on': viewMode === 'list' }"
+                @click="switchMode('list')"
+              >
+                <i class="ri-list-check-2" />
+                <span>{{ t('comp.guessYouLike.viewList') }}</span>
+              </button>
             </div>
             <button
               class="flex w-fit items-center gap-1.5 rounded-full bg-neutral-100 px-4 py-2 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
               :disabled="loading"
-              @click="generate"
+              @click="nextBatch"
             >
               <i class="ri-refresh-line text-base" :class="{ 'animate-spin': loading }" />
               <span>{{ t('comp.guessYouLike.refresh') }}</span>
@@ -46,8 +46,8 @@
         </div>
 
         <!-- 说明：评分与收藏 / 历史无关 -->
-        <p class="mb-8 flex items-start gap-1.5 text-xs text-neutral-400 dark:text-neutral-500">
-          <i class="ri-information-line mt-0.5 flex-shrink-0 text-sm" />
+        <p class="mb-8 flex items-center gap-1.5 text-xs text-neutral-400 dark:text-neutral-500">
+          <i class="ri-information-line flex-shrink-0 text-sm leading-none" />
           <span>{{ t('comp.guessYouLike.hint') }}</span>
         </p>
 
@@ -96,7 +96,7 @@
         >
           <i class="ri-search-line mb-4 text-5xl opacity-30" />
           <p class="mb-4 text-sm">{{ t('comp.guessYouLike.noResult') }}</p>
-          <n-button size="small" @click="generate">
+          <n-button size="small" @click="nextBatch">
             {{ t('comp.guessYouLike.refresh') }}
           </n-button>
         </div>
@@ -113,31 +113,36 @@
               :favorite="false"
               class="min-w-0 flex-1"
               @play="handlePlay(song)"
-            />
-            <div class="flex flex-shrink-0 items-center gap-1 pr-3">
-              <button
-                class="rate-btn"
-                :class="{ 'rate-btn--like-on': getVerdict(song) === 'like' }"
-                :title="t('comp.guessYouLike.like')"
-                :aria-label="t('comp.guessYouLike.like')"
-                @click.stop="rate(song, 'like')"
-              >
-                <i :class="getVerdict(song) === 'like' ? 'ri-thumb-up-fill' : 'ri-thumb-up-line'" />
-              </button>
-              <button
-                class="rate-btn"
-                :class="{ 'rate-btn--dislike-on': getVerdict(song) === 'dislike' }"
-                :title="t('comp.guessYouLike.dislike')"
-                :aria-label="t('comp.guessYouLike.dislike')"
-                @click.stop="rate(song, 'dislike')"
-              >
-                <i
-                  :class="
-                    getVerdict(song) === 'dislike' ? 'ri-thumb-down-fill' : 'ri-thumb-down-line'
-                  "
-                />
-              </button>
-            </div>
+            >
+              <template #operating-extra>
+                <div class="guess-votes">
+                  <button
+                    class="guess-vote"
+                    :class="{ 'guess-vote--like': getVerdict(song) === 'like' }"
+                    :title="t('comp.guessYouLike.like')"
+                    :aria-label="t('comp.guessYouLike.like')"
+                    @click.stop="rate(song, 'like')"
+                  >
+                    <i
+                      :class="getVerdict(song) === 'like' ? 'ri-thumb-up-fill' : 'ri-thumb-up-line'"
+                    />
+                  </button>
+                  <button
+                    class="guess-vote"
+                    :class="{ 'guess-vote--dislike': getVerdict(song) === 'dislike' }"
+                    :title="t('comp.guessYouLike.dislike')"
+                    :aria-label="t('comp.guessYouLike.dislike')"
+                    @click.stop="rate(song, 'dislike')"
+                  >
+                    <i
+                      :class="
+                        getVerdict(song) === 'dislike' ? 'ri-thumb-down-fill' : 'ri-thumb-down-line'
+                      "
+                    />
+                  </button>
+                </div>
+              </template>
+            </song-item>
           </div>
           <div class="py-8 text-center text-sm text-gray-400 dark:text-gray-500">
             {{ t('common.noMore') }}
@@ -201,6 +206,10 @@
                   <span>{{ t('comp.guessYouLike.like') }}</span>
                 </button>
               </div>
+              <button class="card-skip" @click="skipCard">
+                <i class="ri-shuffle-line" />
+                <span>{{ t('comp.guessYouLike.nextOne') }}</span>
+              </button>
             </div>
 
             <!-- 本批抽完 -->
@@ -214,7 +223,7 @@
                 {{ t('comp.guessYouLike.deckDone') }}
               </p>
               <p class="mb-5 text-sm">{{ t('comp.guessYouLike.deckDoneDesc') }}</p>
-              <n-button size="small" type="primary" @click="generate">
+              <n-button size="small" type="primary" @click="nextBatch">
                 {{ t('comp.guessYouLike.refresh') }}
               </n-button>
             </div>
@@ -253,6 +262,7 @@ defineOptions({
 const { t } = useI18n();
 const router = useRouter();
 const playerStore = usePlayerStore();
+const playlistStore = usePlaylistStore();
 const playerCoreStore = usePlayerCoreStore();
 const playHistoryStore = usePlayHistoryStore();
 const feedbackStore = useGuessFeedbackStore();
@@ -261,10 +271,18 @@ const feedbackStore = useGuessFeedbackStore();
 const MAX_SEEDS = 10;
 // 喜欢过的歌额外作为种子的上限
 const MAX_EXTRA_LIKED_SEEDS = 6;
-// 最终展示上限
-const MAX_RESULTS = 60;
+// 每批展示上限
+const MAX_RESULTS = 20;
+// 每个种子请求的相似歌曲数量（扩大候选池，「换一批」可从池中继续挑）
+const SIMILAR_LIMIT = 30;
 // 模式记忆
 const VIEW_MODE_KEY = 'guessViewMode';
+
+interface ScoredCandidate {
+  song: SongResult;
+  finalScore: number;
+  disliked: boolean;
+}
 
 const recommendSongs = ref<SongResult[]>([]);
 const loading = ref(false);
@@ -272,8 +290,12 @@ const loadFailed = ref(false);
 const hasHistory = ref(true);
 const reasons = ref<Record<string, string>>({});
 const viewMode = ref<'list' | 'card'>(
-  localStorage.getItem(VIEW_MODE_KEY) === 'card' ? 'card' : 'list'
+  localStorage.getItem(VIEW_MODE_KEY) === 'list' ? 'list' : 'card'
 );
+
+// 候选池（当次加载得到的全部候选及得分，供「换一批」复用，不重新请求/不改变权重）
+let candidatePool: ScoredCandidate[] = [];
+let batchIds = new Set<number>();
 
 // 抽卡模式状态
 const deck = ref<SongResult[]>([]);
@@ -408,6 +430,58 @@ const switchMode = (mode: 'list' | 'card') => {
   if (mode === 'card') buildDeck();
 };
 
+/** 按最终得分加权随机抽取若干候选（不放回） */
+const weightedSample = (items: ScoredCandidate[], count: number): ScoredCandidate[] => {
+  const keyed = items.map((item) => ({
+    item,
+    key: Math.pow(Math.random(), 1 / Math.max(item.finalScore, 0.05))
+  }));
+  keyed.sort((a, b) => b.key - a.key);
+  return keyed.slice(0, count).map((entry) => entry.item);
+};
+
+/**
+ * 从候选池里挑选一批 20 首：
+ * - 首次加载取得分最高的 20 首；
+ * - 「换一批」只从池里加权随机挑没展示过的歌，不改权重、不重新请求。
+ */
+const pickBatch = (initial: boolean): ScoredCandidate[] => {
+  const preferred = candidatePool.filter((item) => !item.disliked);
+  const disliked = candidatePool.filter((item) => item.disliked);
+  const base = preferred.length >= MAX_RESULTS ? preferred : [...preferred, ...disliked];
+
+  if (initial) {
+    return base.slice(0, MAX_RESULTS);
+  }
+
+  const fresh = base.filter((item) => !batchIds.has(Number(item.song.id)));
+  let picked = weightedSample(fresh, MAX_RESULTS);
+  if (picked.length < MAX_RESULTS) {
+    // 池里新歌不够时，用得分高的旧歌补齐（点数循环）
+    const rest = base
+      .filter((item) => batchIds.has(Number(item.song.id)))
+      .slice(0, MAX_RESULTS - picked.length);
+    picked = [...picked, ...rest];
+  }
+  return picked.sort((a, b) => b.finalScore - a.finalScore);
+};
+
+const applyBatch = (picked: ScoredCandidate[]) => {
+  recommendSongs.value = picked.map((item) => item.song);
+  batchIds = new Set(picked.map((item) => Number(item.song.id)));
+  if (viewMode.value === 'card') buildDeck();
+};
+
+/** 换一批：只换当前展示的歌曲，不影响评分权重 */
+const nextBatch = () => {
+  if (loading.value) return;
+  if (candidatePool.length === 0) {
+    generate();
+    return;
+  }
+  applyBatch(pickBatch(false));
+};
+
 const generate = async () => {
   const now = Date.now();
   const seeds = getSeeds(now);
@@ -446,7 +520,7 @@ const generate = async () => {
       tasks.push(
         (async () => {
           try {
-            const { data } = await getSimilarSongs(seed.id, 15);
+            const { data } = await getSimilarSongs(seed.id, SIMILAR_LIMIT);
             const reason = t('comp.guessYouLike.reasonSimilar', { name: seed.name });
             (data?.songs || []).forEach((song: any) => addCandidate(song, seed.weight, reason));
           } catch {
@@ -468,7 +542,7 @@ const generate = async () => {
               const { data } = await getArtistTopSongs(seed.artistId as number | string);
               const reason = t('comp.guessYouLike.reasonArtist', { name: seed.artistName || '' });
               (data?.songs || [])
-                .slice(0, 10)
+                .slice(0, 20)
                 .forEach((song: any) => addCandidate(song, seed.weight * 0.5, reason));
             } catch {
               // ignore
@@ -515,26 +589,15 @@ const generate = async () => {
         return feeA - feeB;
       });
 
-    // 不喜欢的歌尽量不出现：仅当候选不足时才补充到末尾
-    const preferred = scored.filter((item) => !item.disliked).slice(0, MAX_RESULTS);
-    const disliked = scored.filter((item) => item.disliked);
-    const pool = [...preferred];
-    if (pool.length < 30) {
-      pool.push(...disliked.slice(0, MAX_RESULTS - pool.length));
-    }
-
-    recommendSongs.value = pool.map((item) => item.song);
-    finalScores = Object.fromEntries(pool.map((item) => [String(item.song.id), item.finalScore]));
+    candidatePool = scored;
+    finalScores = Object.fromEntries(scored.map((item) => [String(item.song.id), item.finalScore]));
     reasons.value = Object.fromEntries(
-      pool.map((item) => [
+      scored.map((item) => [
         String(item.song.id),
         bestSources.get(item.song.id as number)?.reason || ''
       ])
     );
-
-    if (viewMode.value === 'card') {
-      buildDeck();
-    }
+    applyBatch(pickBatch(true));
   } catch (error) {
     console.error('Failed to generate recommendations:', error);
     loadFailed.value = true;
@@ -559,6 +622,12 @@ const rateCard = (verdict: GuessVerdict) => {
   deckIndex.value += 1;
 };
 
+/** 抽卡「换一个」：不评分直接切下一张 */
+const skipCard = () => {
+  if (!currentCard.value) return;
+  deckIndex.value += 1;
+};
+
 const artistNames = (song: SongResult) =>
   ((song.ar || []) as any[])
     .map((artist) => artist?.name)
@@ -573,11 +642,12 @@ const toggleCardPlay = async () => {
   const song = currentCard.value;
   if (!song) return;
   if (playerCoreStore.currentSong?.id === song.id) {
-    const playlistStore = usePlaylistStore();
     await playlistStore.setPlay(song);
     return;
   }
+  // 先以当前推荐列表作为播放上下文，再真正开始播放
   handlePlay(song);
+  await playlistStore.setPlay(song);
 };
 
 onMounted(() => {
@@ -631,46 +701,54 @@ onMounted(() => {
   color: #fff;
 }
 
-/* ── 列表模式评分按钮 ─────────────────────────────── */
-.rate-btn {
+/* ── 列表模式：评分按钮（放进歌曲行右侧的椭圆操作按钮内） ── */
+.guess-row {
+  padding-right: 8px;
+}
+.guess-votes {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+}
+.guess-vote {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border: none;
   border-radius: 9999px;
   background: transparent;
   color: #9ca3af;
-  font-size: 16px;
+  font-size: 17px;
   cursor: pointer;
   transition: all 0.15s;
 }
-.rate-btn:hover {
+.guess-vote:hover {
   background: #f3f4f6;
   color: #4b5563;
 }
-.dark .rate-btn:hover {
+.dark .guess-vote:hover {
   background: #1f2937;
   color: #d1d5db;
 }
-.rate-btn--like-on,
-.rate-btn--like-on:hover {
+.guess-vote--like,
+.guess-vote--like:hover {
   color: #22c55e;
   background: #f0fdf4;
 }
-.dark .rate-btn--like-on,
-.dark .rate-btn--like-on:hover {
+.dark .guess-vote--like,
+.dark .guess-vote--like:hover {
   color: #22c55e;
   background: rgba(34, 197, 94, 0.12);
 }
-.rate-btn--dislike-on,
-.rate-btn--dislike-on:hover {
+.guess-vote--dislike,
+.guess-vote--dislike:hover {
   color: #ef4444;
   background: #fef2f2;
 }
-.dark .rate-btn--dislike-on,
-.dark .rate-btn--dislike-on:hover {
+.dark .guess-vote--dislike,
+.dark .guess-vote--dislike:hover {
   color: #ef4444;
   background: rgba(239, 68, 68, 0.12);
 }
@@ -788,6 +866,29 @@ onMounted(() => {
 }
 .card-play:active {
   transform: scale(0.96);
+}
+.card-skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 18px;
+  padding: 6px 14px;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  color: #9ca3af;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.card-skip:hover {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+.dark .card-skip:hover {
+  background: #1f2937;
+  color: #d1d5db;
 }
 
 /* 卡片切换动画 */

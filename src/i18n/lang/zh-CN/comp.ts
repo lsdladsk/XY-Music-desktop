@@ -16,6 +16,7 @@ export default {
     like: '喜欢',
     dislike: '不喜欢',
     play: '播放',
+    nextOne: '换一个',
     reasonSimilar: '因为你听过《{name}》',
     reasonArtist: '来自你常听的歌手 {name}',
     deckDone: '这一批看完啦',

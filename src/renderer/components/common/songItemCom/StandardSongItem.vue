@@ -64,6 +64,7 @@
     <!-- 操作插槽 -->
     <template #operating>
       <div class="song-item-operating">
+        <slot name="operating-extra"></slot>
         <div v-if="favorite" class="song-item-operating-like">
           <i
             class="iconfont icon-likefill"

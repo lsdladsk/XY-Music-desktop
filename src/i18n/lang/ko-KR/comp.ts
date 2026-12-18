@@ -16,6 +16,7 @@ export default {
     like: '좋아요',
     dislike: '싫어요',
     play: '재생',
+    nextOne: '다음 곡',
     reasonSimilar: '‘{name}’을(를) 들어서',
     reasonArtist: '자주 듣는 아티스트 {name}의 곡',
     deckDone: '이번 배치는 모두 봤습니다',

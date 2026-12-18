@@ -16,6 +16,7 @@ export default {
     like: 'Like',
     dislike: 'Dislike',
     play: 'Play',
+    nextOne: 'Skip',
     reasonSimilar: 'Because you listened to "{name}"',
     reasonArtist: 'From {name}, an artist you often listen to',
     deckDone: "That's the whole batch",

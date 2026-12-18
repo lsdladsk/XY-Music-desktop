@@ -16,6 +16,7 @@ export default {
     like: '好き',
     dislike: '苦手',
     play: '再生',
+    nextOne: '次の曲へ',
     reasonSimilar: '「{name}」を聴いたから',
     reasonArtist: 'よく聴くアーティスト {name} の曲',
     deckDone: 'このバッチは終了しました',
