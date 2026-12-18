@@ -47,6 +47,9 @@ export default {
     bilibiliNotSupported: 'B站影片不支援重新解析',
     processing: '解析中...',
     clear: '清除自訂音源',
+    resolvedBy: '目前解析音源：{name}',
+    localFile: '本地檔案',
+    unknownSource: '未知（尚未解析或解析失敗）',
     customApiFailed: '自定義API解析失敗，正在嘗試使用內置音源...',
     noSourceConfigured:
       '該歌曲需要解析音源，但你還沒有配置任何可用音源。請到 設定 → 播放 → 配置音源 裡啟用音源或匯入音源插件',

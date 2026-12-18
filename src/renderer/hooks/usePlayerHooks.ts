@@ -6,6 +6,7 @@ import { getMusicLrc } from '@/api/music';
 import { useMusicSourceRegistry } from '@/services/musicSource/registry';
 import { resolveSong } from '@/services/musicSource/resolver';
 import { playbackRequestManager } from '@/services/playbackRequestManager';
+import { resolvedSourceRegistry } from '@/services/resolvedSourceRegistry';
 import { useSettingsStore } from '@/store';
 import type { ILyric, ILyricText, SongResult } from '@/types/music';
 import { isElectron } from '@/utils';
@@ -14,6 +15,29 @@ import { alignLyricTranslations, parsePlayerLyrics } from '@/utils/lyricUtils';
 import { localUrlToFilePath, normalizeLocalUrl } from '../../shared/localUrl';
 
 const { message } = createDiscreteApi(['message']);
+
+/** 记录当前歌曲实际命中的音源，供播放栏「选择解析音源」展示 */
+const markResolvedSource = async (songId: string | number, name: string, key: string = '') => {
+  try {
+    if (name) {
+      resolvedSourceRegistry.set(songId, name, key);
+    } else {
+      resolvedSourceRegistry.clear(songId);
+    }
+  } catch {
+    // 忽略存储异常
+  }
+  try {
+    const { usePlayerCoreStore } = await import('@/store/modules/playerCore');
+    const core = usePlayerCoreStore();
+    // 预加载下一首也会走 getSongUrl，只有当前播放歌曲的解析结果才能覆盖展示面板
+    if (String(core.playMusic?.id) === String(songId)) {
+      core.setResolvedSource(name, key);
+    }
+  } catch {
+    // store 尚未就绪时忽略，不影响播放
+  }
+};
 
 /** 未配置音源提醒节流：切歌连播时不要每首都弹 */
 let noSourceHintAt = 0;
@@ -121,6 +145,7 @@ export const getSongUrl = async (
 
     if (!result) {
       console.warn(`[getSongUrl] 全部音源未命中: ${songData.name}(${numericId})`);
+      await markResolvedSource(numericId, '', '');
       // 官方受限歌曲 + 没有任何可用解析源：提醒用户去配置音源
       warnIfNoSourceConfigured();
       return null;
@@ -129,6 +154,7 @@ export const getSongUrl = async (
     console.log(
       `[getSongUrl] 解析成功: ${result.providerName} → ${result.media.url.slice(0, 60)}…`
     );
+    await markResolvedSource(numericId, result.providerName, result.providerKey);
     if (isDownloaded) {
       return { url: result.media.url, type: result.media.format, br: result.media.br } as any;
     }

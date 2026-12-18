@@ -49,6 +49,9 @@ export default {
     bilibiliNotSupported: 'B站 비디오는 재분석을 지원하지 않습니다',
     processing: '분석 중...',
     clear: '사용자 정의 음원 지우기',
+    resolvedBy: '현재 분석 음원: {name}',
+    localFile: '로컬 파일',
+    unknownSource: '알 수 없음(미분석 또는 분석 실패)',
     customApiFailed: '사용자 정의 API 분석 실패, 기본 음원을 시도합니다...',
     noSourceConfigured:
       '이 곡은 음원이 필요하지만 사용 가능한 음원이 설정되지 않았습니다. 설정 → 재생 → 음원 설정에서 활성화하거나 가져오세요',

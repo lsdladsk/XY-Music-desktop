@@ -49,6 +49,9 @@ export default {
     bilibiliNotSupported: 'Bilibili動画は再解析をサポートしていません',
     processing: '解析中...',
     clear: 'カスタム音源をクリア',
+    resolvedBy: '現在の解析音源：{name}',
+    localFile: 'ローカルファイル',
+    unknownSource: '不明（未解析または解析失敗）',
     customApiFailed: 'カスタムAPIの解析に失敗しました。内蔵音源を試しています...',
     noSourceConfigured:
       'この曲には音源が必要ですが、利用可能な音源が設定されていません。設定 → 再生 → 音源設定 で有効化またはインポートしてください',

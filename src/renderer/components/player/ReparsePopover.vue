@@ -21,7 +21,10 @@
     </template>
     <div class="reparse-popover bg-light-100 dark:bg-dark-100 p-4 rounded-xl max-w-60">
       <div class="text-base font-medium mb-2">{{ t('player.reparse.title') }}</div>
-      <div class="text-sm opacity-70 mb-3">{{ t('player.reparse.desc') }}</div>
+      <div class="text-sm opacity-70 mb-2">{{ t('player.reparse.desc') }}</div>
+      <div class="text-sm mb-3 resolved-source" :class="{ 'text-green-500': hasResolvedSource }">
+        {{ t('player.reparse.resolvedBy', { name: resolvedSourceLabel }) }}
+      </div>
       <div class="mb-3 max-h-80 overflow-y-auto">
         <div class="flex flex-col space-y-2">
           <template v-for="(group, groupIndex) in groupedSources" :key="group.key">
@@ -101,6 +104,7 @@ import { playMusic } from '@/hooks/MusicHook';
 import { MusicResolveCache } from '@/services/musicSource/cache';
 import { reparseCurrentSong } from '@/services/playbackController';
 import { SongSourceConfigManager } from '@/services/SongSourceConfigManager';
+import { usePlayerCoreStore } from '@/store/modules/playerCore';
 import type { Platform } from '@/types/music';
 import { type MusicSourceGroup, useMusicSources } from '@/utils/musicSourceConfig';
 
@@ -118,6 +122,19 @@ type ReparseSourceItem = {
 const { t } = useI18n();
 const message = useMessage();
 const { allSources } = useMusicSources();
+const playerCore = usePlayerCoreStore();
+
+// 当前歌曲实际命中的解析音源（本地音乐单独标注）
+const isLocalSong = computed(() => Boolean(playMusic.value?.playMusicUrl?.startsWith('local://')));
+
+const hasResolvedSource = computed(
+  () => isLocalSong.value || Boolean(playerCore.resolvedSourceName)
+);
+
+const resolvedSourceLabel = computed(() => {
+  if (isLocalSong.value) return t('player.reparse.localFile');
+  return playerCore.resolvedSourceName || t('player.reparse.unknownSource');
+});
 
 // 音源重新解析状态
 const isReparsing = ref(false);
@@ -152,9 +169,10 @@ const groupedSources = computed(() => {
   })).filter((g) => g.sources.length > 0);
 });
 
-// 检查音源条目是否被选中
+// 检查音源条目是否被选中：手动指定优先，否则高亮本次实际命中的音源
 const isCurrentSource = (sourceId: string) => {
-  return selectedSourceId.value === sourceId;
+  if (selectedSourceId.value) return selectedSourceId.value === sourceId;
+  return !isLocalSong.value && playerCore.resolvedSourceKey === sourceId;
 };
 
 // 初始化选中的音源

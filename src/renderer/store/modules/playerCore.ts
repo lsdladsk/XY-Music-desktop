@@ -21,6 +21,9 @@ export const usePlayerCoreStore = defineStore(
     const isPlay = ref(false);
     const playMusic = ref<SongResult>({} as SongResult);
     const playMusicUrl = ref('');
+    // 当前歌曲实际解析命中的音源（不持久化，切歌/重新解析时刷新）
+    const resolvedSourceName = ref('');
+    const resolvedSourceKey = ref('');
     const musicFull = ref(false);
     const playbackRate = ref(1.0);
     const volume = ref(1);
@@ -93,6 +96,14 @@ export const usePlayerCoreStore = defineStore(
      */
     const toggleMute = () => {
       setMuted(!isMuted.value);
+    };
+
+    /**
+     * 记录当前歌曲实际命中的解析音源
+     */
+    const setResolvedSource = (name: string, key: string = '') => {
+      resolvedSourceName.value = name || '';
+      resolvedSourceKey.value = key || '';
     };
 
     /**
@@ -195,6 +206,8 @@ export const usePlayerCoreStore = defineStore(
       isPlay,
       playMusic,
       playMusicUrl,
+      resolvedSourceName,
+      resolvedSourceKey,
       musicFull,
       playbackRate,
       volume,
@@ -212,6 +225,7 @@ export const usePlayerCoreStore = defineStore(
       setIsPlay,
       setMusicFull,
       setPlayMusic,
+      setResolvedSource,
       setPlaybackRate,
       setVolume,
       getVolume,

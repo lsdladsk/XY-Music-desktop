@@ -15,6 +15,7 @@ import { getParsingMusicUrl } from '@/api/music';
 import { loadLrc, useSongDetail } from '@/hooks/usePlayerHooks';
 import { audioService } from '@/services/audioService';
 import { playbackRequestManager } from '@/services/playbackRequestManager';
+import { resolvedSourceRegistry } from '@/services/resolvedSourceRegistry';
 import { SongSourceConfigManager } from '@/services/SongSourceConfigManager';
 import type { Platform, SongResult } from '@/types/music';
 import { getImgUrl } from '@/utils';
@@ -180,6 +181,7 @@ export const playTrack = async (
   playerCore.userPlayIntent = shouldPlay;
   playerCore.playMusic = { ...music, playLoading: true };
   playerCore.playMusicUrl = '';
+  playerCore.setResolvedSource('', '');
   updateDocumentTitle(music);
   void triggerPreload(playerCore.playMusic, gen);
 
@@ -216,6 +218,11 @@ export const playTrack = async (
       audioUrl = song.playMusicUrl;
       playerCore.playMusic = { ...song, playLoading: true };
       playerCore.playMusicUrl = audioUrl;
+      // 回填该歌曲上次命中的音源（播放列表/缓存 URL 直接播放时不再走 resolveSong）
+      if (!audioUrl.startsWith('local://')) {
+        const resolved = resolvedSourceRegistry.get(music.id);
+        if (resolved) playerCore.setResolvedSource(resolved.name, resolved.key);
+      }
       applyLoadedMetadata();
       audioService.setVolume(playerCore.isMuted ? 0 : playerCore.volume);
       audioService.setPlaybackRate(playerCore.playbackRate);
@@ -372,6 +379,11 @@ export const reparseCurrentSong = async (
     if (res && res.data && res.data.data && res.data.data.url) {
       const newUrl = res.data.data.url;
       console.log(`[playbackController] 解析成功，获取新URL: ${newUrl.substring(0, 50)}...`);
+      resolvedSourceRegistry.set(
+        currentSong.id,
+        res.data.data.pluginName || String(sourcePlatform),
+        String(sourcePlatform)
+      );
 
       const updatedMusic: SongResult = {
         ...currentSong,

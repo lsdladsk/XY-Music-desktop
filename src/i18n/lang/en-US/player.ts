@@ -49,6 +49,9 @@ export default {
     bilibiliNotSupported: 'Bilibili videos do not support reparsing',
     processing: 'Processing...',
     clear: 'Clear Custom Source',
+    resolvedBy: 'Resolved by: {name}',
+    localFile: 'Local file',
+    unknownSource: 'Unknown (not resolved yet or failed)',
     customApiFailed: 'Custom API parsing failed, trying built-in sources...',
     noSourceConfigured:
       'This song needs a music source, but none is configured. Go to Settings → Playback → Music Sources to enable or import one',
