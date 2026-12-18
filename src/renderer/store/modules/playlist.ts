@@ -44,6 +44,8 @@ export const usePlaylistStore = defineStore(
     const originalPlayList = shallowRef<SongResult[]>([]);
     const playListDrawerVisible = ref(false);
     const commentDrawerVisible = ref(false);
+    // 从歌曲列表打开评论时记录目标歌曲；为空表示跟随当前播放歌曲
+    const commentDrawerTarget = ref<{ id: number; name?: string } | null>(null);
 
     // 连续失败计数器（用于防止无限循环）
     const consecutiveFailCount = ref(0);
@@ -677,7 +679,19 @@ export const usePlaylistStore = defineStore(
      * 设置评论抽屉显示状态
      */
     const setCommentDrawerVisible = (value: boolean) => {
+      // 从播放栏等入口打开时清空目标歌曲，回落到当前播放歌曲
+      if (value) commentDrawerTarget.value = null;
       commentDrawerVisible.value = value;
+    };
+
+    /**
+     * 打开评论抽屉（可指定任意歌曲；不传则查看当前播放歌曲）
+     */
+    const openCommentDrawer = (song?: { id: string | number; name?: string }) => {
+      const id = Number(song?.id);
+      commentDrawerTarget.value =
+        song && Number.isFinite(id) && id > 0 ? { id, name: song.name } : null;
+      commentDrawerVisible.value = true;
     };
 
     const setPlay = async (song: SongResult): Promise<boolean> => {
@@ -739,6 +753,7 @@ export const usePlaylistStore = defineStore(
       originalPlayList,
       playListDrawerVisible,
       commentDrawerVisible,
+      commentDrawerTarget,
 
       // Computed
       currentPlayList,
@@ -759,6 +774,7 @@ export const usePlaylistStore = defineStore(
       prevPlay,
       setPlayListDrawerVisible,
       setCommentDrawerVisible,
+      openCommentDrawer,
       setPlay,
       initializePlaylist,
       fetchSongs,

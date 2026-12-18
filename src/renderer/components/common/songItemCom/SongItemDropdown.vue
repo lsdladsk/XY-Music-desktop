@@ -19,7 +19,7 @@ import { createDiscreteApi, NDropdown, NEllipsis, NImage } from 'naive-ui';
 import { computed, h, inject } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import { useUserStore } from '@/store';
+import { usePlayerStore, useUserStore } from '@/store';
 import type { SongResult } from '@/types/music';
 import { getImgUrl, isElectron } from '@/utils';
 
@@ -53,6 +53,7 @@ const emits = defineEmits([
 const openPlaylistDrawer = inject<(songId: number | string) => void>('openPlaylistDrawer');
 
 const userStore = useUserStore();
+const playerStore = usePlayerStore();
 
 // 本地歌曲：移除菜单项显示"从本地列表移除"而非"从歌单中删除"（#713）
 const isLocalSong = computed(
@@ -154,6 +155,11 @@ const dropdownOptions = computed<MenuOption[]>(() => {
       icon: () => h('i', { class: 'iconfont ri-play-list-2-line' })
     },
     {
+      label: t('songItem.menu.comment'),
+      key: 'comment',
+      icon: () => h('i', { class: 'iconfont ri-chat-3-line' })
+    },
+    {
       type: 'divider',
       key: 'd1'
     },
@@ -224,6 +230,9 @@ const handleSelect = (key: string | number) => {
       break;
     case 'playNext':
       emits('play-next');
+      break;
+    case 'comment':
+      playerStore.openCommentDrawer(props.item);
       break;
     case 'addToPlaylist':
       if (!userStore.hasRealAuth) {

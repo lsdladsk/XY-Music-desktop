@@ -52,7 +52,8 @@ export const usePlayerStore = defineStore('player', () => {
     playMode,
     originalPlayList,
     playListDrawerVisible,
-    commentDrawerVisible
+    commentDrawerVisible,
+    commentDrawerTarget
   } = storeToRefs(playlist);
 
   const { favoriteList, dislikeList } = storeToRefs(favorite);
@@ -131,6 +132,7 @@ export const usePlayerStore = defineStore('player', () => {
     originalPlayList,
     playListDrawerVisible,
     commentDrawerVisible,
+    commentDrawerTarget,
 
     // Playlist - Computed
     currentPlayList,
@@ -150,6 +152,7 @@ export const usePlayerStore = defineStore('player', () => {
     prevPlay: playlist.prevPlay,
     setPlayListDrawerVisible: playlist.setPlayListDrawerVisible,
     setCommentDrawerVisible: playlist.setCommentDrawerVisible,
+    openCommentDrawer: playlist.openCommentDrawer,
     setPlay: playlist.setPlay,
 
     // ========== 收藏管理 (Favorite) ==========

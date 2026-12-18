@@ -29,6 +29,11 @@
       </div>
     </div>
 
+    <div v-if="targetSongName" class="comment-target-song" :title="targetSongName">
+      <i class="iconfont ri-music-2-line"></i>
+      <span>{{ targetSongName }}</span>
+    </div>
+
     <!-- 换源后音频版本可能与网易云评论不一致，固定标注来源 -->
     <div class="comment-source">
       <i class="iconfont ri-netease-cloud-music-line"></i>
@@ -153,8 +158,11 @@ const show = computed({
   }
 });
 
+// 优先展示从歌曲列表点开的指定歌曲，否则跟随当前播放歌曲
+const targetSongName = computed(() => playerStore.commentDrawerTarget?.name || '');
+
 const currentSongId = computed<number | null>(() => {
-  const id = playerStore.playMusic?.id;
+  const id = playerStore.commentDrawerTarget?.id ?? playerStore.playMusic?.id;
   if (id === undefined || id === null || id === '') return null;
   const num = Number(id);
   return Number.isFinite(num) && num > 0 ? num : null;
@@ -376,6 +384,19 @@ onUnmounted(() => {
 
   &-content {
     @apply flex-1 min-h-0 flex flex-col overflow-hidden;
+  }
+}
+
+.comment-target-song {
+  @apply flex items-center gap-1.5 px-4 py-1.5 text-xs text-gray-600 dark:text-gray-300 flex-shrink-0;
+  @apply bg-green-50/60 dark:bg-green-900/10 border-b border-gray-100 dark:border-gray-800;
+
+  .iconfont {
+    @apply text-sm text-green-500 flex-shrink-0;
+  }
+
+  span {
+    @apply truncate;
   }
 }
 

@@ -2,6 +2,7 @@ export default {
   menu: {
     play: '再生',
     playNext: '次に再生',
+    comment: 'コメントを見る',
     download: '楽曲をダウンロード',
     downloadLyric: '歌詞をダウンロード',
     addToPlaylist: 'プレイリストに追加',

@@ -2,6 +2,7 @@ export default {
   menu: {
     play: 'Play',
     playNext: 'Play Next',
+    comment: 'View Comments',
     download: 'Download',
     downloadLyric: 'Download Lyrics',
     addToPlaylist: 'Add to Playlist',
