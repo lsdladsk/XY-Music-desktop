@@ -34,9 +34,6 @@
           <div v-if="!isMac || isNativeFullScreen" class="control-btn" @click="minimizeWindow">
             <i class="iconfont icon-minisize"></i>
           </div>
-          <div v-if="!isMac" class="control-btn" @click="requestClose">
-            <i class="iconfont icon-close"></i>
-          </div>
         </template>
       </div>
 
@@ -760,8 +757,7 @@ const closeMusicFull = () => {
 };
 
 // 窗口控制（#492）：展开歌词时标题栏被抽屉遮挡，这里复用标题栏同一套关闭逻辑与确认弹窗
-const { showCloseModal, rememberChoice, minimizeWindow, requestClose, confirmCloseAction } =
-  useWindowControls();
+const { showCloseModal, rememberChoice, minimizeWindow, confirmCloseAction } = useWindowControls();
 
 let removeFullScreenListener: (() => void) | undefined;
 

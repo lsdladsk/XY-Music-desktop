@@ -72,7 +72,10 @@ class WindowModeController {
 
   private fullScreenSettled(): void {
     this.fullScreenTransition = null;
-    this.reconcile();
+    // Windows 上 enter/leave-full-screen 事件触发时 win.isFullScreen() 仍是旧值，
+    // 立即 reconcile 会误判目标未达成而反复调用 setFullScreen，导致状态机卡死。
+    // 等当前事件循环结束、窗口状态真正更新后再核对目标状态。
+    setImmediate(() => this.reconcile());
   }
 
   private applyMode(mode: WindowMode): void {
