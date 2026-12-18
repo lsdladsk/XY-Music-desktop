@@ -174,7 +174,7 @@
       <div class="mt-1 pt-3 border-t border-gray-100 dark:border-white/5 shrink-0">
         <div class="flex items-center gap-2">
           <div class="relative flex-1">
-            <i class="ri-link absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
+            <i class="ri-link absolute left-3 top-2 text-xs text-gray-400"></i>
             <textarea
               v-model="pluginUrl"
               :placeholder="t('settings.playback.pluginSources.urlPlaceholder')"
