@@ -5,7 +5,6 @@ import type {
   MusicSourcePluginVarType
 } from '@/types/musicSourcePlugin';
 
-const BLOCK_COMMENT = /\/\*[\s\S]*?\*\//g;
 const META_FIELDS = [
   ['name', 'name'],
   ['platform', 'platform'],
@@ -38,7 +37,6 @@ const pickMetaBlock = (source: string): string => {
   for (const match of source.matchAll(/\/\*[*!]?([\s\S]*?)\*\//g)) {
     const body = match[1] || '';
     if (!first) first = body;
-    if (/@alger-plugin\b/.test(body)) return body;
   }
   return first;
 };
@@ -77,9 +75,6 @@ const parseVars = (body: string): MusicSourcePluginVar[] => {
 export const detectMusicSourcePluginDialect = (source: string): MusicSourcePluginDialect | null => {
   const value = typeof source === 'string' ? source : '';
   if (!value.trim()) return null;
-
-  const blocks = value.match(BLOCK_COMMENT) || [];
-  if (blocks.some((block) => /@alger-plugin\b/.test(block))) return 'native';
 
   if (/(?:globalThis|window|self)\s*(?:\.\s*lx\b|\[\s*['"`]lx['"`]\s*\])/.test(value)) {
     return 'lxmusic';
