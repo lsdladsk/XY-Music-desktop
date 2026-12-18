@@ -1323,7 +1323,8 @@ body,
   transition:
     opacity 0.2s ease,
     visibility 0.2s ease;
-  z-index: 100;
+  /* 必须高于歌词容器（同为 100 时会被后渲染的 .lyric-container 盖住导致按钮点不动） */
+  z-index: 200;
 
   .font-size-controls {
     -webkit-app-region: no-drag;

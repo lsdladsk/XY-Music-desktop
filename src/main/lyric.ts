@@ -136,7 +136,7 @@ const createWin = () => {
 
   // 确保宽高合理
   const defaultWidth = 800;
-  const defaultHeight = 200;
+  const defaultHeight = 150;
   const maxWidth = 1600; // 设置最大宽度限制
   const maxHeight = 800; // 设置最大高度限制
 
@@ -260,7 +260,8 @@ export const loadLyricWindow = (ipcMain: IpcMain, mainWin: BrowserWindow): void 
       win.loadURL(`file://${distPath}/index.html#/lyric`);
     }
 
-    win.setMinimumSize(600, 200);
+    // 允许把歌词窗口压得更矮，只留当前行附近几行歌词
+    win.setMinimumSize(600, 110);
     win.setSkipTaskbar(true);
 
     win.once('ready-to-show', () => {
