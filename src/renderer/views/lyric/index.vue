@@ -1359,6 +1359,11 @@ body,
 
 /* 歌词窗口贴近屏幕顶部时，功能栏整体翻转到歌词下方（#719） */
 .lyric-window.bar-bottom {
+  /* 控制栏已在底部，顶部不再预留 80px，避免矮窗口上方出现大片空白 */
+  .lyric-container {
+    top: 0;
+  }
+
   .control-bar {
     top: auto;
     bottom: 10px;
