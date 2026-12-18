@@ -29,12 +29,6 @@
         <div class="control-btn" @click="closeMusicFull">
           <i class="ri-arrow-down-s-line"></i>
         </div>
-        <!-- macOS 使用原生窗口按钮；全屏下补充系统不提供的最小化入口 -->
-        <template v-if="isElectron && !isMobile">
-          <div v-if="!isMac || isNativeFullScreen" class="control-btn" @click="minimizeWindow">
-            <i class="iconfont icon-minisize"></i>
-          </div>
-        </template>
       </div>
 
       <!-- 右侧功能按钮组 -->
@@ -298,7 +292,7 @@ import { getTextColors } from '@/utils/linearColor';
 import { LYRIC_CONFIG_CHANGE_EVENT, readLyricConfig, writeLyricConfig } from '@/utils/lyricConfig';
 
 const { t } = useI18n();
-const { isMac, isFullScreen: isNativeFullScreen, nativeTitlebarStyle } = useNativeTitlebar();
+const { isMac, nativeTitlebarStyle } = useNativeTitlebar();
 // 定义 refs
 const lrcSider = ref<any>(null);
 const lrcContainer = ref<HTMLElement>();
@@ -757,7 +751,7 @@ const closeMusicFull = () => {
 };
 
 // 窗口控制（#492）：展开歌词时标题栏被抽屉遮挡，这里复用标题栏同一套关闭逻辑与确认弹窗
-const { showCloseModal, rememberChoice, minimizeWindow, confirmCloseAction } = useWindowControls();
+const { showCloseModal, rememberChoice, confirmCloseAction } = useWindowControls();
 
 let removeFullScreenListener: (() => void) | undefined;
 
