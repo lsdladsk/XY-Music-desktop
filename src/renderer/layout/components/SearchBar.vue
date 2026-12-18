@@ -189,6 +189,12 @@ const tabs = computed(() => {
   const items = [
     { key: 'home', label: t('comp.home'), path: '/', icon: 'ri-home-4-fill' },
     {
+      key: 'guess',
+      label: t('comp.guessYouLike.title'),
+      path: '/guess',
+      icon: 'ri-sparkling-fill'
+    },
+    {
       key: 'charts',
       label: t('comp.toplist'),
       path: '/toplist',

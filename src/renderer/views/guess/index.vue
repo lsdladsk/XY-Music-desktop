@@ -117,6 +117,17 @@
               <template #operating-extra>
                 <div class="guess-votes">
                   <button
+                    class="guess-vote guess-favorite"
+                    :class="{ 'guess-vote--fav': isFavorite(song) }"
+                    :title="
+                      isFavorite(song) ? t('songItem.menu.unfavorite') : t('songItem.menu.favorite')
+                    "
+                    :aria-label="t('songItem.menu.favorite')"
+                    @click.stop="toggleFavorite(song, $event)"
+                  >
+                    <i class="iconfont icon-likefill" />
+                  </button>
+                  <button
                     class="guess-vote"
                     :class="{ 'guess-vote--like': getVerdict(song) === 'like' }"
                     :title="t('comp.guessYouLike.like')"
@@ -242,6 +253,7 @@ import { useRouter } from 'vue-router';
 import { getArtistTopSongs, getSimilarSongs } from '@/api/recommend';
 import SongItem from '@/components/common/SongItem.vue';
 import { usePlayerStore } from '@/store';
+import { useFavoriteStore } from '@/store/modules/favorite';
 import { useGuessFeedbackStore } from '@/store/modules/guessFeedback';
 import { usePlayerCoreStore } from '@/store/modules/playerCore';
 import { usePlayHistoryStore } from '@/store/modules/playHistory';
@@ -265,6 +277,7 @@ const playerStore = usePlayerStore();
 const playlistStore = usePlaylistStore();
 const playerCoreStore = usePlayerCoreStore();
 const playHistoryStore = usePlayHistoryStore();
+const favoriteStore = useFavoriteStore();
 const feedbackStore = useGuessFeedbackStore();
 
 // 种子上限：最近听过的若干首
@@ -609,6 +622,18 @@ const generate = async () => {
 
 const getVerdict = (song: SongResult): GuessVerdict | null => feedbackStore.getVerdict(song.id);
 
+/** 收藏（与播放栏 / 收藏历史页共用 favoriteList） */
+const isFavorite = (song: SongResult) => favoriteStore.isFavorite(song.id);
+
+const toggleFavorite = async (song: SongResult, e?: Event) => {
+  e?.stopPropagation();
+  if (favoriteStore.isFavorite(song.id)) {
+    await favoriteStore.removeFromFavorite(song.id);
+  } else {
+    await favoriteStore.addToFavorite(song.id);
+  }
+};
+
 /** 列表模式评分：只记分，不改变当前列表（再点一次可取消） */
 const rate = (song: SongResult, verdict: GuessVerdict) => {
   feedbackStore.rate(song, verdict);
@@ -731,6 +756,19 @@ onMounted(() => {
 .dark .guess-vote:hover {
   background: #1f2937;
   color: #d1d5db;
+}
+.guess-vote--fav,
+.guess-vote--fav:hover {
+  color: #ef4444;
+  background: #fef2f2;
+}
+.dark .guess-vote--fav,
+.dark .guess-vote--fav:hover {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.12);
+}
+.guess-favorite .iconfont {
+  font-size: 18px;
 }
 .guess-vote--like,
 .guess-vote--like:hover {

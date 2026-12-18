@@ -178,23 +178,6 @@ const dropdownOptions = computed<MenuOption[]>(() => {
       label: t('songItem.menu.addToPlaylist'),
       key: 'addToPlaylist',
       icon: () => h('i', { class: 'iconfont ri-folder-add-line' })
-    },
-    {
-      label: props.isFavorite ? t('songItem.menu.unfavorite') : t('songItem.menu.favorite'),
-      key: 'favorite',
-      icon: () =>
-        h('i', {
-          class: `iconfont ${props.isFavorite ? 'ri-heart-fill text-red-500' : 'ri-heart-line'}`
-        })
-      // 收藏功能不禁用，UID登录时可以本地收藏/取消收藏
-    },
-    {
-      label: props.isDislike ? t('songItem.menu.undislike') : t('songItem.menu.dislike'),
-      key: 'dislike',
-      icon: () =>
-        h('i', {
-          class: `iconfont ${props.isDislike ? 'ri-dislike-fill text-green-500' : 'ri-dislike-line'}`
-        })
     }
   ];
 
@@ -241,17 +224,11 @@ const handleSelect = (key: string | number) => {
       }
       openPlaylistDrawer?.(props.item.id);
       break;
-    case 'favorite':
-      emits('toggle-favorite');
-      break;
     case 'play':
       emits('play');
       break;
     case 'remove':
       emits('remove', props.item.id);
-      break;
-    case 'dislike':
-      emits('toggle-dislike');
       break;
     default:
       break;
