@@ -275,7 +275,7 @@ export const initializeApplicationMenu = (window: BrowserWindow): void => {
   if (!initialized) {
     initialized = true;
     app.setAboutPanelOptions({
-      applicationName: 'Alger Music Player',
+      applicationName: 'XiaoYao Music',
       applicationVersion: app.getVersion(),
       authors: ['Alger'],
       website: PROJECT_URL

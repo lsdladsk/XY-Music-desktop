@@ -26,6 +26,15 @@ const { message } = createDiscreteApi(['message']);
 let reparseGeneration = 0;
 
 /**
+ * 判断是否为网易云会员/付费歌曲（fee: 1 会员 / 4 购买专辑 / 8 高音质会员）。
+ * 仅用于全部音源解析失败时给出更准确的提示。
+ */
+const isVipSong = (song?: SongResult): boolean => {
+  if (!song) return false;
+  return [song.fee, song.privilege?.fee].some((fee) => fee === 1 || fee === 4 || fee === 8);
+};
+
+/**
  * 获取当前 generation（用于外部检查）
  */
 export const getCurrentGeneration = (): number => playbackRequestManager.getGeneration();
@@ -133,7 +142,7 @@ const updateDocumentTitle = (music: SongResult): void => {
       ''
     )}`;
   }
-  document.title = 'AlgerMusic - ' + title;
+  document.title = 'XiaoYao Music - ' + title;
 };
 
 // ==================== 导出函数 ====================
@@ -259,8 +268,17 @@ export const playTrack = async (
       playerCore.playMusic.playLoading = false;
       audioService.pause();
       if (name !== 'AbortError') {
+        // 官方拿不到地址（会员歌曲仅试听/无版权）且其它音源也未命中时，明确告诉用户是会员歌曲
+        const isVipNoSource =
+          (error as Error)?.message === '歌曲没有播放URL' && isVipSong(playerCore.playMusic);
         message.error(
-          i18n.global.t(name === 'NotAllowedError' ? 'player.resumeFailed' : 'player.playFailed')
+          i18n.global.t(
+            name === 'NotAllowedError'
+              ? 'player.resumeFailed'
+              : isVipNoSource
+                ? 'player.vipPlayFailed'
+                : 'player.playFailed'
+          )
         );
       }
       playbackRequestManager.failRequest(requestId);

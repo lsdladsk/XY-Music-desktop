@@ -53,6 +53,12 @@ export interface SongResult {
   tns?: string[];
   /** 别名 */
   alia?: string[];
+  /** 网易云付费标识：0 免费 / 1 会员 / 4 购买专辑 / 8 高音质会员 */
+  fee?: number;
+  privilege?: {
+    fee?: number;
+    [key: string]: any;
+  };
   count: number;
   playMusicUrl?: string;
   playLoading?: boolean;
