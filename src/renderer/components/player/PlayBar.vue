@@ -17,7 +17,6 @@
           ? '#ffffff'
           : '#000000'
     }"
-    @click="handleBarClick"
   >
     <div class="music-time custom-slider">
       <n-slider
@@ -43,18 +42,6 @@
       />
       <div v-if="playMusic?.playLoading" class="loading-overlay">
         <i class="ri-loader-4-line loading-icon"></i>
-      </div>
-      <div class="hover-arrow">
-        <div class="hover-content">
-          <!-- <i class="ri-arrow-up-s-line text-3xl" :class="{ 'ri-arrow-down-s-line': musicFullVisible }"></i> -->
-          <i
-            class="text-3xl"
-            :class="musicFullVisible ? 'ri-arrow-down-s-line' : 'ri-arrow-up-s-line'"
-          ></i>
-          <span class="hover-text">{{
-            musicFullVisible ? t('player.playBar.collapse') : t('player.playBar.expand')
-          }}</span>
-        </div>
       </div>
     </div>
     <div class="music-content">
@@ -137,16 +124,6 @@
         </template>
         {{ t('player.playBar.like') }}
       </n-tooltip>
-      <n-tooltip v-if="isElectron" class="music-lyric" trigger="hover" :z-index="9999999">
-        <template #trigger>
-          <i
-            class="iconfont ri-netease-cloud-music-line"
-            :class="{ 'text-green-500': isLyricWindowOpen, 'disabled-icon': !playMusic?.id }"
-            @click="playMusic?.id && openLyricWindow()"
-          ></i>
-        </template>
-        {{ playMusic?.id ? t('player.playBar.lyric') : t('player.playBar.noSongPlaying') }}
-      </n-tooltip>
       <n-tooltip v-if="playMusic?.id && isElectron" trigger="hover" :z-index="9999999">
         <template #trigger>
           <reparse-popover v-if="playMusic?.id" />
@@ -211,15 +188,7 @@ import { useI18n } from 'vue-i18n';
 import MusicFullWrapper from '@/components/lyric/MusicFullWrapper.vue';
 import AdvancedControlsPopover from '@/components/player/AdvancedControlsPopover.vue';
 import ReparsePopover from '@/components/player/ReparsePopover.vue';
-import {
-  allTime,
-  artistList,
-  isLyricWindowOpen,
-  nowTime,
-  openLyric,
-  playMusic,
-  textColors
-} from '@/hooks/MusicHook';
+import { allTime, artistList, nowTime, playMusic, textColors } from '@/hooks/MusicHook';
 import { useArtist } from '@/hooks/useArtist';
 import { useDownload } from '@/hooks/useDownload';
 import { useFavorite } from '@/hooks/useFavorite';
@@ -322,37 +291,6 @@ const musicFullVisible = computed({
     playerStore.setMusicFull(value);
   }
 });
-
-const setMusicFull = () => {
-  musicFullVisible.value = !musicFullVisible.value;
-  playerStore.setMusicFull(musicFullVisible.value);
-  if (musicFullVisible.value) {
-    settingsStore.showArtistDrawer = false;
-  }
-};
-
-/**
- * 点击底部播放条的任意空白区域都能进入（退出）详情页（#751）
- * 只排除真正的交互控件，其余位置（封面、歌曲信息、按钮之间的空白）都可点击。
- * 全屏播放器由 n-drawer teleport 到 #layout-main，不在播放条节点内，无需额外排除。
- */
-const IGNORE_FULL_TRIGGER_SELECTOR = [
-  '.music-time', // 进度条（绝对定位覆盖播放条顶边）
-  '.music-buttons-prev',
-  '.music-buttons-play',
-  '.music-buttons-next',
-  '.audio-button' // 音量、播放模式、收藏、歌词、下载、更多、播放列表
-].join(', ');
-
-const handleBarClick = (event: MouseEvent) => {
-  const target = event.target as HTMLElement | null;
-  if (!target || target.closest(IGNORE_FULL_TRIGGER_SELECTOR)) return;
-  setMusicFull();
-};
-
-const openLyricWindow = () => {
-  openLyric();
-};
 
 const { navigateToArtist } = useArtist();
 

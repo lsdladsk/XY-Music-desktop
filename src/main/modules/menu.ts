@@ -78,9 +78,6 @@ const applyMenuState = (): void => {
     undefined,
     menuState ? `${t('menu.playMode')}: ${menuState.playModeText}` : t('menu.playMode')
   );
-  updateItem('togglePlayerLyrics', hasSong, menuState?.musicFull ?? false);
-  updateItem('toggleDesktopLyrics', hasSong, menuState?.desktopLyrics ?? false);
-  updateItem('toggleFocusLyrics', ready, menuState?.focusLyrics ?? false);
   updateItem('toggleMiniPlayer', ready, menuState?.miniMode ?? false);
   updateItem('toggleFullScreen', ready, ready && mainWindow!.isFullScreen());
 };
@@ -197,16 +194,6 @@ export const updateApplicationMenu = (): void => {
   template.push({
     label: t('menu.view'),
     submenu: [
-      action('togglePlayerLyrics', t('menu.playerLyrics'), {
-        type: 'checkbox',
-        accelerator: accelerator('CommandOrControl+L')
-      }),
-      action('toggleDesktopLyrics', t('menu.desktopLyrics'), {
-        type: 'checkbox',
-        accelerator: accelerator('CommandOrControl+Shift+L')
-      }),
-      action('toggleFocusLyrics', t('menu.focusLyrics'), { type: 'checkbox' }),
-      { type: 'separator' },
       action('toggleMiniPlayer', t('menu.miniPlayer'), {
         type: 'checkbox',
         accelerator: accelerator('CommandOrControl+Shift+M')
