@@ -137,12 +137,7 @@
         </template>
         {{ t('player.playBar.like') }}
       </n-tooltip>
-      <n-tooltip v-if="playMusic?.id && isElectron" trigger="hover" :z-index="9999999">
-        <template #trigger>
-          <reparse-popover v-if="playMusic?.id" />
-        </template>
-        {{ t('player.playBar.reparse') }}
-      </n-tooltip>
+      <reparse-popover v-if="playMusic?.id && isElectron" />
       <n-tooltip v-if="playMusic?.id && isElectron" trigger="hover" :z-index="9999999">
         <template #trigger>
           <i

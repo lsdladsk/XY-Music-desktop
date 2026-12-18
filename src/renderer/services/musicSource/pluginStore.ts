@@ -101,7 +101,7 @@ export const MusicSourcePluginStore = {
       }
     }
     if (!dialect) {
-      throw new Error('无法识别的音源脚本格式，支持 Alger 原生、MusicFree 与 LX Music 脚本。');
+      throw new Error('无法识别的音源脚本格式，支持原生、MusicFree 与 LX Music 脚本。');
     }
 
     const existing = readPlugins();

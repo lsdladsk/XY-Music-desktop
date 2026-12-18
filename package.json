@@ -2,7 +2,7 @@
   "name": "XYMusicPlayer",
   "version": "5.1.1",
   "description": "XY Music",
-  "author": "Alger <algerkc@qq.com>",
+  "author": "XY Music",
   "main": "./out/main/index.js",
   "homepage": "https://github.com/lsdladsk/XY-Music-desktop",
   "scripts": {
@@ -133,7 +133,7 @@
     "vue-tsc": "^2.2.12"
   },
   "build": {
-    "appId": "com.alger.music",
+    "appId": "com.xy.music",
     "productName": "XYMusicPlayer",
     "files": [
       "!docs/private{,/**}"
@@ -220,7 +220,7 @@
       ],
       "artifactName": "${productName}-${version}-linux-${arch}.${ext}",
       "category": "Audio",
-      "maintainer": "Alger <algerkc@qq.com>"
+      "maintainer": "XY Music"
     },
     "flatpak": {
       "category": "AudioVideo;Audio",
