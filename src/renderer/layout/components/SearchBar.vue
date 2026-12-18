@@ -327,6 +327,9 @@ const selectSuggestion = (s: string) => {
 };
 
 const handleKeydown = (e: KeyboardEvent) => {
+  // 输入法组合期间（拼音未上屏）的回车/方向键属于输入法，不触发搜索，
+  // 否则会拿尚未更新的 v-model 值去搜索（旧关键词或空值），看起来像搜索失效
+  if (e.isComposing || e.keyCode === 229) return;
   const len = suggestions.value.length;
   if (!showSuggestions.value || !len) {
     if (e.key === 'Enter') search();
