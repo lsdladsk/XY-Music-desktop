@@ -101,6 +101,21 @@ import { getToplist } from '@/api/list';
 import { navigateToMusicList } from '@/components/common/MusicListNavigator';
 import { calculateAnimationDelay, formatNumber, getImgUrl } from '@/utils';
 
+// 只展示保留的榜单，顺序按此列表排列
+const KEEP_TOP_LIST_NAMES = [
+  '飙升榜',
+  '新歌榜',
+  '原创榜',
+  '热歌榜',
+  '乐夏榜',
+  '黑胶VIP限免榜',
+  'AI歌曲榜',
+  '黑胶VIP新歌榜',
+  '黑胶VIP热歌榜',
+  '黑胶VIP爱搜榜',
+  '网络热歌榜'
+];
+
 defineOptions({
   name: 'Toplist'
 });
@@ -128,7 +143,10 @@ const loadToplist = async () => {
   loading.value = true;
   try {
     const { data } = await getToplist();
-    topList.value = data.list || [];
+    const list: any[] = data.list || [];
+    topList.value = list
+      .filter((item) => KEEP_TOP_LIST_NAMES.includes(item.name))
+      .sort((a, b) => KEEP_TOP_LIST_NAMES.indexOf(a.name) - KEEP_TOP_LIST_NAMES.indexOf(b.name));
   } catch (error) {
     console.error('加载排行榜列表失败:', error);
   } finally {

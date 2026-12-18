@@ -22,6 +22,16 @@ const layoutRouter = [
     component: () => import('@/views/search/index.vue')
   },
   {
+    path: '/guess',
+    name: 'guess',
+    meta: {
+      title: 'comp.guessYouLike.title',
+      icon: 'ri-sparkling-fill',
+      isMobile: true
+    },
+    component: () => import('@/views/guess/index.vue')
+  },
+  {
     path: '/list',
     name: 'list',
     meta: {

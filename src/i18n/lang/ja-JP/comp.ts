@@ -1,5 +1,20 @@
 export default {
   more: 'もっと見る',
+  guessYouLike: {
+    title: 'おすすめ',
+    desc: 'ローカルの再生履歴から生成（ログイン不要）',
+    refresh: '更新',
+    emptyTitle: '再生履歴がまだ十分ではありません',
+    emptyDesc: 'まず何曲か聴いてからもう一度どうぞ',
+    goHome: 'ホームへ',
+    noResult: '適切なおすすめが見つかりませんでした。もう一度お試しください',
+    loadFailed: 'おすすめの読み込みに失敗しました。再試行してください',
+    retry: '再試行'
+  },
+  hotSearch: {
+    title: '急上昇ランキング',
+    empty: '急上昇ワードはありません'
+  },
   homeListItem: {
     loading: '読み込み中...'
   },

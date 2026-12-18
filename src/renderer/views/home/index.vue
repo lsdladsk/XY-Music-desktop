@@ -7,12 +7,8 @@
 
         <!-- Main Content Sections -->
         <div class="content-sections space-y-10 md:space-y-8 lg:space-y-12">
-          <!-- Recommended Playlists (Grid Section) -->
-          <home-playlist-section
-            :title="t('comp.recommendSonglist.title')"
-            :limit="18"
-            @more="router.push('/list')"
-          />
+          <!-- Hot Search (Replaced Recommended Playlists) -->
+          <home-hot-search />
 
           <!-- Hot Artists (Horizontal Scroll Section) -->
           <home-artists :title="t('comp.recommendSinger.title')" :limit="15" />
@@ -42,8 +38,8 @@ import { useRouter } from 'vue-router';
 import HomeAlbumSection from './components/HomeAlbumSection.vue';
 import HomeArtists from './components/HomeArtists.vue';
 import HomeHero from './components/HomeHero.vue';
+import HomeHotSearch from './components/HomeHotSearch.vue';
 import HomeNewSongs from './components/HomeNewSongs.vue';
-import HomePlaylistSection from './components/HomePlaylistSection.vue';
 
 defineOptions({
   name: 'Home'

@@ -1,5 +1,20 @@
 export default {
   more: 'More',
+  guessYouLike: {
+    title: 'For You',
+    desc: 'Generated from your local listening history — no login needed',
+    refresh: 'Refresh',
+    emptyTitle: 'Not enough listening history yet',
+    emptyDesc: 'Listen to a few songs first, then come back',
+    goHome: 'Go Home',
+    noResult: 'No suitable recommendations found, please try again',
+    loadFailed: 'Failed to load recommendations, please retry',
+    retry: 'Retry'
+  },
+  hotSearch: {
+    title: 'Trending Searches',
+    empty: 'No trending searches'
+  },
   homeListItem: {
     loading: 'Loading...'
   },

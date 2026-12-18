@@ -1,5 +1,20 @@
 export default {
   more: '更多',
+  guessYouLike: {
+    title: '猜你喜欢',
+    desc: '根据你的本地播放历史生成，无需登录',
+    refresh: '换一批',
+    emptyTitle: '还没有足够的播放记录',
+    emptyDesc: '先去听几首歌，再回来看看吧',
+    goHome: '去首页',
+    noResult: '暂时没有找到合适的推荐，再试一次吧',
+    loadFailed: '推荐加载失败，请重试',
+    retry: '重试'
+  },
+  hotSearch: {
+    title: '热搜榜',
+    empty: '暂无热搜'
+  },
   homeListItem: {
     loading: '加载中...'
   },

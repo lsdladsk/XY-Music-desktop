@@ -1,5 +1,20 @@
 export default {
   more: '更多',
+  guessYouLike: {
+    title: '猜你喜歡',
+    desc: '根據你的本地播放歷史生成，無需登入',
+    refresh: '換一批',
+    emptyTitle: '還沒有足夠的播放記錄',
+    emptyDesc: '先去聽幾首歌，再回來看看吧',
+    goHome: '去首頁',
+    noResult: '暫時沒有找到合適的推薦，再試一次吧',
+    loadFailed: '推薦載入失敗，請重試',
+    retry: '重試'
+  },
+  hotSearch: {
+    title: '熱搜榜',
+    empty: '暫無熱搜'
+  },
   homeListItem: {
     loading: '載入中...'
   },

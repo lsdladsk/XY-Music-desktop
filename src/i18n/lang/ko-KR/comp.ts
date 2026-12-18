@@ -1,5 +1,20 @@
 export default {
   more: '더 보기',
+  guessYouLike: {
+    title: '추천',
+    desc: '로컬 재생 기록으로 생성됩니다(로그인 불필요)',
+    refresh: '새로고침',
+    emptyTitle: '재생 기록이 아직 부족합니다',
+    emptyDesc: '먼저 몇 곡 들어본 뒤 다시 확인해 주세요',
+    goHome: '홈으로',
+    noResult: '적절한 추천을 찾지 못했습니다. 다시 시도해 주세요',
+    loadFailed: '추천을 불러오지 못했습니다. 다시 시도해 주세요',
+    retry: '다시 시도'
+  },
+  hotSearch: {
+    title: '인기 검색어',
+    empty: '인기 검색어가 없습니다'
+  },
   homeListItem: {
     loading: '로딩 중...'
   },
