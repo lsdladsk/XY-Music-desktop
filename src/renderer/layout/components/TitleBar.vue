@@ -123,7 +123,7 @@ const {
 
 const openDownloadPage = () => {
   if (!isElectron) {
-    window.open('http://donate.alger.fun/download', '_blank');
+    window.open('https://github.com/lsdladsk/XY-Music-desktop/releases/latest', '_blank');
   }
 };
 

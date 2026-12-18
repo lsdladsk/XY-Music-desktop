@@ -4,7 +4,7 @@
   "description": "XY Music",
   "author": "Alger <algerkc@qq.com>",
   "main": "./out/main/index.js",
-  "homepage": "https://github.com/algerkong/AlgerMusicPlayer",
+  "homepage": "https://github.com/lsdladsk/XY-Music-desktop",
   "scripts": {
     "prepare": "husky",
     "format": "prettier --write ./src",
@@ -141,8 +141,8 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "algerkong",
-        "repo": "AlgerMusicPlayer"
+        "owner": "lsdladsk",
+        "repo": "XY-Music-desktop"
       }
     ],
     "extraResources": [

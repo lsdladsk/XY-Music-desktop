@@ -131,11 +131,11 @@ export const getLatestReleaseInfo = async (): Promise<GithubReleaseInfo | null> 
     const headers = {};
     // 构建 API URL 列表
     const apiUrls = [
-      // 原始地址
-      'https://api.github.com/repos/algerkong/AlgerMusicPlayer/releases/latest',
+      // 自己的 GitHub 仓库 Release
+      'https://api.github.com/repos/lsdladsk/XY-Music-desktop/releases/latest',
 
-      // 使用代理节点
-      'http://music.alger.fun/package.json'
+      // 国内备用：从自己的仓库 main 分支读取 package.json + CHANGELOG.md
+      'https://fastly.jsdelivr.net/gh/lsdladsk/XY-Music-desktop@main/package.json'
     ];
 
     if (token) {
@@ -159,7 +159,7 @@ export const getLatestReleaseInfo = async (): Promise<GithubReleaseInfo | null> 
           return {
             tag_name: response.data.version,
             body: changelogResponse.data,
-            html_url: 'https://github.com/algerkong/AlgerMusicPlayer/releases/latest',
+            html_url: 'https://github.com/lsdladsk/XY-Music-desktop/releases/latest',
             assets: []
           } as unknown as GithubReleaseInfo;
         }

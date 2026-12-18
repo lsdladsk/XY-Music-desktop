@@ -11,7 +11,7 @@ import {
 import { normalizeShortcutAccelerator, normalizeShortcutsConfig } from '../../shared/shortcuts';
 import { getSharedStore } from './config';
 
-const PROJECT_URL = 'https://github.com/algerkong/AlgerMusicPlayer';
+const PROJECT_URL = 'https://github.com/lsdladsk/XY-Music-desktop';
 const store = getSharedStore();
 const t = i18n.global.t.bind(i18n.global);
 let mainWindow: BrowserWindow | null = null;
