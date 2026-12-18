@@ -344,8 +344,21 @@ export function initializeFileManager() {
         } catch {
           // 含非法转义序列时保留原样
         }
+        const baseName = fileName.replace(/\.(m?js|cjs)$/i, '');
+        // 社区音源链接普遍以 /<源名>/latest.js 收尾，单独用文件名会全叫 latest
+        const parentSeg = url.pathname.split('/').filter(Boolean).slice(-2, -1)[0] || '';
+        let parentName = parentSeg;
+        try {
+          parentName = decodeURIComponent(parentSeg);
+        } catch {
+          // 保留原样
+        }
+        const displayName =
+          /^(latest|index|main|source|bundle)$/i.test(baseName) && parentName
+            ? `${parentName}-${baseName}`
+            : baseName;
         return {
-          name: fileName.replace(/\.(m?js|cjs)$/i, ''),
+          name: displayName,
           content,
           url: url.toString()
         };

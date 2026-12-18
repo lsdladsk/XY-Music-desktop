@@ -122,7 +122,8 @@ export const MusicSourcePluginStore = {
     const plugin: MusicSourcePlugin = {
       id,
       platform,
-      name: options.name || meta.name || platform,
+      // 脚本头部声明的 @name 比文件名（URL 多为 latest.js）更有辨识度，优先采用
+      name: meta.name || options.name || platform,
       dialect,
       ...(meta.description ? { description: meta.description } : {}),
       ...(meta.version ? { version: meta.version } : {}),
