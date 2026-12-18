@@ -1,5 +1,5 @@
 // 副作用导入：必须在 new Store() 之前把旧 userData 迁到改名后的新目录
-import '../userDataMigration';
+import './userDataMigration';
 
 import { app, ipcMain } from 'electron';
 import Store from 'electron-store';
