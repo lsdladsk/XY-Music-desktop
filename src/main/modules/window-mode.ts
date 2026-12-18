@@ -22,8 +22,8 @@ class WindowModeController {
     private readonly win: BrowserWindow,
     private readonly handlers: WindowModeHandlers
   ) {
-    win.on('enter-full-screen', () => this.fullScreenSettled());
-    win.on('leave-full-screen', () => this.fullScreenSettled());
+    win.on('enter-full-screen', () => this.fullScreenSettled(true));
+    win.on('leave-full-screen', () => this.fullScreenSettled(false));
   }
 
   get isMiniMode(): boolean {
@@ -70,12 +70,22 @@ class WindowModeController {
     this.reconcile();
   }
 
-  private fullScreenSettled(): void {
+  private fullScreenSettled(fullscreen: boolean): void {
     this.fullScreenTransition = null;
-    // Windows 上 enter/leave-full-screen 事件触发时 win.isFullScreen() 仍是旧值，
-    // 立即 reconcile 会误判目标未达成而反复调用 setFullScreen，导致状态机卡死。
-    // 等当前事件循环结束、窗口状态真正更新后再核对目标状态。
-    setImmediate(() => this.reconcile());
+
+    // Windows 上 enter/leave-full-screen 事件触发时 win.isFullScreen() 仍可能返回旧值。
+    // 若此时立即 reconcile，会把「目标未达成」误判并重复调用 setFullScreen，导致状态机卡死；
+    // 所以检测到窗口状态尚未更新时，等下一帧再核对（过渡期间的新目标会在那时继续执行）。
+    if (this.win.isFullScreen() !== fullscreen) {
+      setImmediate(() => this.reconcile());
+      return;
+    }
+
+    // 状态已更新：若用户在过渡期间又请求了反向状态，立即继续执行；否则清除目标
+    if (this.fullScreenTarget === null || this.fullScreenTarget === fullscreen) {
+      this.fullScreenTarget = null;
+    }
+    this.reconcile();
   }
 
   private applyMode(mode: WindowMode): void {
