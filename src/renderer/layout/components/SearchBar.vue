@@ -188,8 +188,6 @@ const goBack = () => router.back();
 const tabs = computed(() => {
   const items = [
     { key: 'home', label: t('comp.home'), path: '/', icon: 'ri-home-4-fill' },
-    { key: 'playlist', label: t('comp.list'), path: '/list', icon: 'ri-play-list-2-fill' },
-    { key: 'album', label: t('comp.newAlbum.title'), path: '/album', icon: 'ri-album-fill' },
     {
       key: 'charts',
       label: t('comp.toplist'),

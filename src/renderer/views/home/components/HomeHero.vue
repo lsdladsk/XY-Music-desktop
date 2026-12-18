@@ -5,9 +5,9 @@
       <div class="flex gap-1.5 overflow-hidden md:hidden">
         <div v-for="i in 6" :key="i" class="h-9 w-20 flex-shrink-0 skeleton-shimmer rounded-full" />
       </div>
-      <div class="hero-grid grid gap-3">
+      <div class="hero-grid grid gap-3" :class="{ 'hero-grid--single': !isLoggedIn }">
         <div class="skeleton-shimmer rounded-2xl" style="height: 160px" />
-        <div class="skeleton-shimmer rounded-2xl" style="height: 160px" />
+        <div v-if="isLoggedIn" class="skeleton-shimmer rounded-2xl" style="height: 160px" />
       </div>
     </div>
 
@@ -34,7 +34,7 @@
       </nav>
 
       <!-- Hero Cards -->
-      <div class="hero-grid grid gap-3">
+      <div class="hero-grid grid gap-3" :class="{ 'hero-grid--single': !isLoggedIn }">
         <!-- ===== 每日推荐 (Left - Large Card) ===== -->
         <div class="hero-card" :style="{ animationDelay: '0.12s' }">
           <!-- Card -->
@@ -198,70 +198,6 @@
             </div>
           </div>
         </div>
-
-        <!-- ===== 未登录: 推荐歌单 (Right Card) ===== -->
-        <div
-          v-if="!isLoggedIn"
-          class="hero-card group cursor-pointer"
-          :style="{ animationDelay: '0.22s' }"
-          @click="router.push('/list')"
-        >
-          <div
-            class="fm-card relative overflow-hidden rounded-2xl bg-neutral-100 shadow-sm transition-all duration-300 ease-out group-hover:shadow-xl dark:bg-neutral-800"
-          >
-            <!-- 2x2 Cover Grid -->
-            <div class="absolute inset-0 grid grid-cols-2 grid-rows-2">
-              <template v-if="hotPlaylists.length > 0">
-                <div
-                  v-for="(pl, idx) in hotPlaylists.slice(0, 4)"
-                  :key="idx"
-                  class="overflow-hidden"
-                >
-                  <img
-                    :src="getImgUrl(pl.picUrl, '256y256')"
-                    alt=""
-                    class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                </div>
-              </template>
-              <template v-else>
-                <div
-                  v-for="i in 4"
-                  :key="`empty-${i}`"
-                  class="flex items-center justify-center bg-neutral-200/80 dark:bg-neutral-700/50"
-                >
-                  <i class="ri-play-list-2-line text-lg text-neutral-300 dark:text-neutral-600" />
-                </div>
-              </template>
-            </div>
-            <!-- Overlay -->
-            <div class="absolute inset-0 bg-black/30 transition-colors group-hover:bg-black/40" />
-            <!-- Content -->
-            <div class="relative flex h-full flex-col justify-between p-5">
-              <span
-                class="inline-flex w-fit items-center gap-1 rounded-md bg-black/30 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur-sm"
-              >
-                <i class="ri-play-list-2-line" />
-                {{ t('comp.homeHero.hotPlaylists') }}
-              </span>
-              <div class="flex items-end justify-between gap-4">
-                <div>
-                  <h3 class="text-lg font-bold text-white">
-                    {{ t('comp.homeHero.hotPlaylists') }}
-                  </h3>
-                  <p class="mt-0.5 text-sm text-white/70">
-                    {{ t('comp.homeHero.discoverNewReleases') }}
-                  </p>
-                </div>
-                <div
-                  class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm transition-all duration-300 hover:scale-110 hover:bg-white/30"
-                >
-                  <i class="ri-arrow-right-s-line text-xl" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -272,7 +208,7 @@ import { computed, onActivated, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
-import { getHotSinger, getPersonalFM, getPersonalizedPlaylist } from '@/api/home';
+import { getHotSinger, getPersonalFM } from '@/api/home';
 import { fmTrash } from '@/api/music';
 import { navigateToMusicList } from '@/components/common/MusicListNavigator';
 import {
@@ -298,7 +234,6 @@ const fmCurrentSong = ref<any>(null);
 const fmNextSong = ref<any>(null);
 const fmLoading = ref(false);
 
-const hotPlaylists = ref<any[]>([]);
 const hotArtistsList = ref<any[]>([]);
 const dailyCoverRef = ref<HTMLImageElement | null>(null);
 const fmCoverRef = ref<HTMLImageElement | null>(null);
@@ -510,22 +445,6 @@ const quickNavItems = computed(() => {
       show: true
     },
     {
-      key: 'playlist',
-      label: t('comp.list'),
-      icon: 'ri-play-list-2-line',
-      active: false,
-      action: () => router.push('/list'),
-      show: true
-    },
-    {
-      key: 'album',
-      label: t('comp.newAlbum.title'),
-      icon: 'ri-album-line',
-      active: false,
-      action: () => router.push('/album'),
-      show: true
-    },
-    {
       key: 'history',
       label: t('comp.history'),
       icon: 'ri-history-line',
@@ -545,15 +464,6 @@ const fetchHeroData = async () => {
     const promises: Promise<any>[] = [];
 
     promises.push(recommendStore.refreshIfStale());
-
-    promises.push(
-      getPersonalizedPlaylist(8)
-        .then((res: any) => {
-          const list = res.result || res.data;
-          if (list && !isLoggedIn.value) hotPlaylists.value = list;
-        })
-        .catch(() => {})
-    );
 
     if (isLoggedIn.value) {
       promises.push(loadFmSongs());
@@ -656,6 +566,9 @@ onActivated(() => {
 /* Hero grid — left wider, right narrower, equal row height */
 .hero-grid {
   grid-template-columns: 3fr 2fr;
+}
+.hero-grid--single {
+  grid-template-columns: 1fr;
 }
 
 /* Cards fill grid row height equally */

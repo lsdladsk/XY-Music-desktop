@@ -11,17 +11,6 @@ const layoutRouter = [
     component: () => import('@/views/home/index.vue')
   },
   {
-    path: '/search',
-    name: 'search',
-    meta: {
-      title: 'comp.search',
-      noScroll: true,
-      icon: 'icon-Search',
-      keepAlive: true
-    },
-    component: () => import('@/views/search/index.vue')
-  },
-  {
     path: '/guess',
     name: 'guess',
     meta: {
@@ -30,28 +19,6 @@ const layoutRouter = [
       isMobile: true
     },
     component: () => import('@/views/guess/index.vue')
-  },
-  {
-    path: '/list',
-    name: 'list',
-    meta: {
-      title: 'comp.list',
-      icon: 'icon-Paper',
-      keepAlive: true,
-      isMobile: true
-    },
-    component: () => import('@/views/list/index.vue')
-  },
-  {
-    path: '/album',
-    name: 'album',
-    meta: {
-      title: 'comp.newAlbum.title',
-      icon: 'ri-album-fill',
-      keepAlive: true,
-      isMobile: true
-    },
-    component: () => import('@/views/album/index.vue')
   },
   {
     path: '/toplist',

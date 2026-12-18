@@ -8,13 +8,6 @@
         </h2>
         <div class="h-1.5 w-1.5 rounded-full bg-primary" />
       </div>
-      <button
-        class="group flex items-center gap-1.5 text-sm font-semibold text-neutral-400 transition-colors hover:text-primary dark:text-neutral-500 dark:hover:text-white"
-        @click="goSearchPage"
-      >
-        <span>{{ t('comp.more') }}</span>
-        <i class="ri-arrow-right-s-line text-base transition-transform group-hover:translate-x-1" />
-      </button>
     </div>
 
     <!-- Loading Skeleton -->
@@ -121,10 +114,6 @@ const handleSearch = (keyword: string) => {
     path: '/search-result',
     query: { keyword, type }
   });
-};
-
-const goSearchPage = () => {
-  router.push('/search');
 };
 
 onMounted(() => {
