@@ -49,7 +49,7 @@ export function initializeMpris(mainWindowRef: BrowserWindow) {
   try {
     mprisPlayer = Player({
       name: 'AlgerMusicPlayer',
-      identity: 'XiaoYao Music',
+      identity: 'XY Music',
       supportedUriSchemes: ['file', 'http', 'https'],
       supportedMimeTypes: [
         'audio/mpeg',

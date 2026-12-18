@@ -6,7 +6,7 @@
         <i class="ri-arrow-left-s-line"></i>
       </div>
       <div v-else class="header-logo">
-        <span class="logo-text">XiaoYao</span>
+        <span class="logo-text">XY</span>
       </div>
     </div>
 

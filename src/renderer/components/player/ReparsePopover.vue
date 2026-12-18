@@ -104,6 +104,7 @@ import { playMusic } from '@/hooks/MusicHook';
 import { MusicResolveCache } from '@/services/musicSource/cache';
 import { reparseCurrentSong } from '@/services/playbackController';
 import { SongSourceConfigManager } from '@/services/SongSourceConfigManager';
+import { useSettingsStore } from '@/store';
 import { usePlayerCoreStore } from '@/store/modules/playerCore';
 import type { Platform } from '@/types/music';
 import { type MusicSourceGroup, useMusicSources } from '@/utils/musicSourceConfig';
@@ -123,6 +124,14 @@ const { t } = useI18n();
 const message = useMessage();
 const { allSources } = useMusicSources();
 const playerCore = usePlayerCoreStore();
+const settingsStore = useSettingsStore();
+
+// 仅在「设置 → 播放 → 音源」里勾选启用的音源出现在面板里（与配置保持同步）
+const enabledSourceKeys = computed<string[]>(() => {
+  const enabled = settingsStore.setData.enabledMusicSources as string[] | undefined;
+  if (!enabled || enabled.length === 0) return [];
+  return enabled;
+});
 
 // 当前歌曲实际命中的解析音源（本地音乐单独标注）
 const isLocalSong = computed(() => Boolean(playMusic.value?.playMusicUrl?.startsWith('local://')));
@@ -146,17 +155,24 @@ const selectedSourceId = ref<string | null>(null);
 const isReparse = computed(() => selectedSourceId.value !== null);
 
 // 重解析音源列表：注册表平铺（内置与插件同权，LX 脚本迁移后以插件身份出现）
+// 只保留已启用（enabledMusicSources）且可用的音源，与设置页勾选状态一致
 const reparseSourceList = computed<ReparseSourceItem[]>(() =>
-  allSources.value.map((source) => ({
-    id: source.key,
-    platform: source.key,
-    label: source.label || source.key,
-    icon: source.icon,
-    color: source.color,
-    group: source.group,
-    available: source.available,
-    configHint: source.configHint
-  }))
+  allSources.value
+    .filter((source) => {
+      const enabled = enabledSourceKeys.value;
+      if (enabled.length > 0 && !enabled.includes(source.key)) return false;
+      return source.available;
+    })
+    .map((source) => ({
+      id: source.key,
+      platform: source.key,
+      label: source.label || source.key,
+      icon: source.icon,
+      color: source.color,
+      group: source.group,
+      available: source.available,
+      configHint: source.configHint
+    }))
 );
 
 // 按分组排列音源
