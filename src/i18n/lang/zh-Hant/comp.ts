@@ -9,7 +9,17 @@ export default {
     goHome: '去首頁',
     noResult: '暫時沒有找到合適的推薦，再試一次吧',
     loadFailed: '推薦載入失敗，請重試',
-    retry: '重試'
+    retry: '重試',
+    viewList: '列表',
+    viewCard: '抽卡',
+    hint: '這裡的喜歡 / 不喜歡只調整推薦權重，不計入收藏和播放歷史',
+    like: '喜歡',
+    dislike: '不喜歡',
+    play: '播放',
+    reasonSimilar: '因為你聽過《{name}》',
+    reasonArtist: '來自你常聽的歌手 {name}',
+    deckDone: '這一批看完啦',
+    deckDoneDesc: '喜歡 / 不喜歡已記錄，換一批繼續看看'
   },
   hotSearch: {
     title: '熱搜榜',

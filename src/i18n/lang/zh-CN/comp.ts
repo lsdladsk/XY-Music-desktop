@@ -9,7 +9,17 @@ export default {
     goHome: '去首页',
     noResult: '暂时没有找到合适的推荐，再试一次吧',
     loadFailed: '推荐加载失败，请重试',
-    retry: '重试'
+    retry: '重试',
+    viewList: '列表',
+    viewCard: '抽卡',
+    hint: '这里的喜欢 / 不喜欢只调整推荐权重，不计入收藏和播放历史',
+    like: '喜欢',
+    dislike: '不喜欢',
+    play: '播放',
+    reasonSimilar: '因为你听过《{name}》',
+    reasonArtist: '来自你常听的歌手 {name}',
+    deckDone: '这一批看完啦',
+    deckDoneDesc: '喜欢 / 不喜欢已记录，换一批继续看看'
   },
   hotSearch: {
     title: '热搜榜',

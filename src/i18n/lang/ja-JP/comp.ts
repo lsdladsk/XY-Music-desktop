@@ -9,7 +9,17 @@ export default {
     goHome: 'ホームへ',
     noResult: '適切なおすすめが見つかりませんでした。もう一度お試しください',
     loadFailed: 'おすすめの読み込みに失敗しました。再試行してください',
-    retry: '再試行'
+    retry: '再試行',
+    viewList: 'リスト',
+    viewCard: 'カード',
+    hint: 'ここでの「好き / 苦手」はおすすめの重み付けのみに使われ、お気に入りや再生履歴には記録されません',
+    like: '好き',
+    dislike: '苦手',
+    play: '再生',
+    reasonSimilar: '「{name}」を聴いたから',
+    reasonArtist: 'よく聴くアーティスト {name} の曲',
+    deckDone: 'このバッチは終了しました',
+    deckDoneDesc: '評価を記録しました。更新して続けましょう'
   },
   hotSearch: {
     title: '急上昇ランキング',

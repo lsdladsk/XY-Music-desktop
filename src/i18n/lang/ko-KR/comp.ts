@@ -9,7 +9,17 @@ export default {
     goHome: '홈으로',
     noResult: '적절한 추천을 찾지 못했습니다. 다시 시도해 주세요',
     loadFailed: '추천을 불러오지 못했습니다. 다시 시도해 주세요',
-    retry: '다시 시도'
+    retry: '다시 시도',
+    viewList: '목록',
+    viewCard: '카드',
+    hint: '여기의 좋아요 / 싫어요는 추천 가중치만 조정하며 즐겨찾기나 재생 기록에 포함되지 않습니다',
+    like: '좋아요',
+    dislike: '싫어요',
+    play: '재생',
+    reasonSimilar: '‘{name}’을(를) 들어서',
+    reasonArtist: '자주 듣는 아티스트 {name}의 곡',
+    deckDone: '이번 배치는 모두 봤습니다',
+    deckDoneDesc: '평가가 기록되었습니다. 새로고침해서 계속 보세요'
   },
   hotSearch: {
     title: '인기 검색어',

@@ -9,7 +9,17 @@ export default {
     goHome: 'Go Home',
     noResult: 'No suitable recommendations found, please try again',
     loadFailed: 'Failed to load recommendations, please retry',
-    retry: 'Retry'
+    retry: 'Retry',
+    viewList: 'List',
+    viewCard: 'Cards',
+    hint: 'Likes / dislikes here only adjust recommendation weights — they are not added to favorites or play history',
+    like: 'Like',
+    dislike: 'Dislike',
+    play: 'Play',
+    reasonSimilar: 'Because you listened to "{name}"',
+    reasonArtist: 'From {name}, an artist you often listen to',
+    deckDone: "That's the whole batch",
+    deckDoneDesc: 'Your ratings are saved — refresh for a new batch'
   },
   hotSearch: {
     title: 'Trending Searches',
