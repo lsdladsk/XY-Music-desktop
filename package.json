@@ -30,7 +30,8 @@
     "test:e2e": "node scripts/e2e/playback-e2e.mjs",
     "test:all": "npm run typecheck && npm test && ALGER_PLUGIN_NETWORK_E2E=1 npm test && npm run test:e2e && npm run test:e2e:vip",
     "test:e2e:vip": "node scripts/e2e/vip-resolve-e2e.mjs",
-    "test:e2e:bulk": "node scripts/e2e/plugins-bulk-e2e.mjs"
+    "test:e2e:bulk": "node scripts/e2e/plugins-bulk-e2e.mjs",
+    "logo": "electron scripts/sync-logo.cjs"
   },
   "lint-staged": {
     "*.{ts,tsx,vue,js}": [
