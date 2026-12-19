@@ -290,7 +290,7 @@ const createPluginContext = () => ({
   crypto: createCryptoContext(),
   codec: createCodecContext(),
   console: createConsoleContext(),
-  env: { host: 'desktop', appVersion: 'XY Music' },
+  env: { host: 'desktop', appVersion: 'XYMusicPlayer' },
   userVars: currentUserVars,
   storage: {
     get: (key: string) => storage.get(key) ?? null,
@@ -752,7 +752,7 @@ const initializePlugin = async (
       (globalThis as any).env = {
         os: 'desktop',
         lang: 'zh-CN',
-        appVersion: 'XY Music',
+        appVersion: 'XYMusicPlayer',
         getUserVariables: () => ({ ...currentUserVars }),
         getEnv: () => ({ host: 'desktop' })
       };

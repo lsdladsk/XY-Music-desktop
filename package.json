@@ -1,8 +1,8 @@
 {
   "name": "XYMusicPlayer",
   "version": "5.1.1",
-  "description": "XY Music",
-  "author": "XY Music",
+  "description": "XYMusicPlayer",
+  "author": "XYMusicPlayer",
   "main": "./out/main/index.js",
   "homepage": "https://github.com/lsdladsk/XY-Music-desktop",
   "scripts": {
@@ -224,7 +224,7 @@
       ],
       "artifactName": "${productName}-${version}-linux-${arch}.${ext}",
       "category": "Audio",
-      "maintainer": "XY Music"
+      "maintainer": "XYMusicPlayer"
     },
     "flatpak": {
       "category": "AudioVideo;Audio",

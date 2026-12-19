@@ -299,7 +299,7 @@ export default {
     manualUpdate: '官網更新',
     gotoGithub: '前往 Github',
     author: '作者',
-    authorDesc: 'XY Music',
+    authorDesc: 'XYMusicPlayer',
     messages: {
       checkError: '檢查更新失敗，請稍後重試'
     }

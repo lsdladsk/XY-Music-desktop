@@ -8,7 +8,7 @@
   },
   "noAnimate": false,
   "animationSpeed": 1,
-  "author": "XY Music",
+  "author": "XYMusicPlayer",
   "authorUrl": "https://github.com/lsdladsk/XY-Music-desktop",
   "musicApiPort": 30488,
   "closeAction": "ask",

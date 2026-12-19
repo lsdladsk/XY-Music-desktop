@@ -25,6 +25,6 @@ export default {
   checkUpdates: '檢查更新…',
   projectWebsite: '專案首頁',
   feedback: '問題回報',
-  about: '關於 XY Music',
+  about: '關於 XYMusicPlayer',
   actionFailed: '選單操作失敗，請重試'
 };

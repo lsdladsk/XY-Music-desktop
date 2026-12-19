@@ -143,7 +143,7 @@ const updateDocumentTitle = (music: SongResult): void => {
       ''
     )}`;
   }
-  document.title = 'XY Music - ' + title;
+  document.title = 'XYMusicPlayer - ' + title;
 };
 
 // ==================== 导出函数 ====================

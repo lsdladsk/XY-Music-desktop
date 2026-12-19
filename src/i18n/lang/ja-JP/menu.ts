@@ -25,6 +25,6 @@ export default {
   checkUpdates: 'アップデートを確認…',
   projectWebsite: 'プロジェクトのホームページ',
   feedback: '問題を報告',
-  about: 'XY Music について',
+  about: 'XYMusicPlayer について',
   actionFailed: 'メニュー操作に失敗しました。再試行してください。'
 };

@@ -275,9 +275,9 @@ export const initializeApplicationMenu = (window: BrowserWindow): void => {
   if (!initialized) {
     initialized = true;
     app.setAboutPanelOptions({
-      applicationName: 'XY Music',
+      applicationName: 'XYMusicPlayer',
       applicationVersion: app.getVersion(),
-      authors: ['XY Music'],
+      authors: ['XYMusicPlayer'],
       website: PROJECT_URL
     });
     ipcMain.on(NATIVE_MENU_CHANNELS.state, (event, state: NativeMenuState) => {
