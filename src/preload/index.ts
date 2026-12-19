@@ -65,6 +65,7 @@ const api = {
   importLxMusicScript: () => ipcRenderer.invoke('import-lx-music-script'),
   importMusicSourcePlugin: () => ipcRenderer.invoke('import-music-source-plugin'),
   fetchMusicSourcePlugin: (url: string) => ipcRenderer.invoke('fetch-music-source-plugin', url),
+  readBootstrapSources: () => ipcRenderer.invoke('read-bootstrap-sources'),
   // 歌词窗口关闭事件
   onLyricWindowClosed: (callback: () => void) => {
     ipcRenderer.on('lyric-window-closed', () => callback());

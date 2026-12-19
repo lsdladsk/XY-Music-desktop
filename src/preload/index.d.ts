@@ -46,6 +46,7 @@ interface API {
   importLxMusicScript: () => Promise<{ name: string; content: string } | null>;
   importMusicSourcePlugin: () => Promise<{ name: string; content: string; path?: string } | null>;
   fetchMusicSourcePlugin: (url: string) => Promise<{ name: string; content: string; url: string }>;
+  readBootstrapSources: () => Promise<string[]>;
   invoke: (channel: string, ...args: any[]) => Promise<any>;
   getSearchSuggestions: (keyword: string) => Promise<any>;
   lxMusicHttpRequest: (request: { url: string; options: any; requestId: string }) => Promise<any>;

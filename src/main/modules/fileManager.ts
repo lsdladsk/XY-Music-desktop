@@ -370,4 +370,30 @@ export function initializeFileManager() {
       }
     }
   );
+
+  // 首次启动预置音源：读取项目根目录 sound_plugin.txt，返回其中的脚本链接
+  ipcMain.handle('read-bootstrap-sources', () => {
+    // 开发模式走 app.getAppPath()（项目根），打包后 extraResources 兜底到 resources 根
+    const candidates = [
+      path.join(app.getAppPath(), 'sound_plugin.txt'),
+      path.join(process.resourcesPath, 'sound_plugin.txt')
+    ];
+    for (const file of candidates) {
+      try {
+        if (!fs.existsSync(file)) continue;
+        const text = fs.readFileSync(file, 'utf-8');
+        const urls = text
+          .split(/[\r\n]+/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          // 兼容「名字 + URL」格式，只取行内第一个 http(s) 链接
+          .map((line) => line.match(/https?:\/\/[^\s"'<>]+/)?.[0] ?? null)
+          .filter((url): url is string => Boolean(url));
+        return urls;
+      } catch (error) {
+        console.error('读取预置音源清单失败:', file, error);
+      }
+    }
+    return [];
+  });
 }

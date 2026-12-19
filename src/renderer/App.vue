@@ -164,6 +164,16 @@ onMounted(async () => {
     console.error('[App] 音源迁移失败:', error);
   }
 
+  // 首次启动预置音源：仅当插件库为空时按 sound_plugin.txt 自动安装（异步，不阻塞启动）
+  if (isElectron) {
+    try {
+      const { bootstrapDefaultSources } = await import('@/services/musicSource/bootstrapSources');
+      void bootstrapDefaultSources();
+    } catch (error) {
+      console.error('[App] 预置音源失败:', error);
+    }
+  }
+
   // 如果有正在播放的音乐，则初始化音频监听器
   if (playerStore.playMusic && playerStore.playMusic.id) {
     // 使用 nextTick 确保 DOM 更新后再初始化

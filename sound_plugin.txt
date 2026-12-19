@@ -1,0 +1,17 @@
+Fish        https://fastly.jsdelivr.net/gh/pdone/lx-music-source@main/fish/latest.js
+ChangQing   https://fastly.jsdelivr.net/gh/pdone/lx-music-source@main/changqing/latest.js
+FeiChangDao https://fastly.jsdelivr.net/gh/pdone/lx-music-source@main/feichangdao/latest.js
+Flower      https://fastly.jsdelivr.net/gh/pdone/lx-music-source@main/flower/latest.js
+Grass       https://fastly.jsdelivr.net/gh/pdone/lx-music-source@main/grass/latest.js
+HelloWorld  https://fastly.jsdelivr.net/gh/pdone/lx-music-source@main/helloworld/latest.js
+HuanYin     https://fastly.jsdelivr.net/gh/pdone/lx-music-source@main/huanyin/latest.js
+Huibq       https://fastly.jsdelivr.net/gh/pdone/lx-music-source@main/huibq/latest.js
+HYW         https://fastly.jsdelivr.net/gh/pdone/lx-music-source@main/hyw/latest.js
+JieXiang    https://fastly.jsdelivr.net/gh/pdone/lx-music-source@main/jiexiang/latest.js
+JuheApi     https://fastly.jsdelivr.net/gh/pdone/lx-music-source@main/juhe/latest.js
+QDY         https://fastly.jsdelivr.net/gh/pdone/lx-music-source@main/qdy/latest.js
+QingLiang   https://fastly.jsdelivr.net/gh/pdone/lx-music-source@main/qingliang/latest.js
+SuYin       https://fastly.jsdelivr.net/gh/pdone/lx-music-source@main/suyin/latest.js
+XingHai     https://fastly.jsdelivr.net/gh/pdone/lx-music-source@main/xinghai/latest.js
+XingLan     https://fastly.jsdelivr.net/gh/pdone/lx-music-source@main/xinglan/latest.js
+YuNingXi    https://fastly.jsdelivr.net/gh/pdone/lx-music-source@main/yuningxi/latest.js

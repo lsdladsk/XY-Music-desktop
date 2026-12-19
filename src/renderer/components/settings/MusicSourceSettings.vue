@@ -174,13 +174,13 @@
       <div class="mt-1 pt-3 border-t border-gray-100 dark:border-white/5 shrink-0">
         <div class="flex items-center gap-2">
           <div class="relative flex-1">
-            <i class="ri-link absolute left-3 top-2 text-xs text-gray-400"></i>
-            <textarea
+            <i class="ri-link absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
+            <input
               v-model="pluginUrl"
               :placeholder="t('settings.playback.pluginSources.urlPlaceholder')"
-              rows="2"
-              class="w-full pl-8 pr-3 py-2 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-[10px] text-xs focus:outline-none focus:border-primary/60 transition-colors resize-y"
+              class="w-full pl-8 pr-3 py-2 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-[10px] text-xs focus:outline-none focus:border-primary/60 transition-colors"
               :disabled="isImportingPlugin"
+              @keyup.enter="importFromUrl"
             />
           </div>
           <s-btn
@@ -380,11 +380,8 @@ const dialectLabel = (dialect?: MusicSourcePlugin['dialect']): string => {
   return dialect ? MusicSourcePluginStore.getDialectLabel(dialect) : '';
 };
 
-/** 导入源码（文件/URL 共用）：安装期沙箱探测失败会拒绝入库。返回成功信息供批量汇总 */
-const installSource = async (
-  content: string,
-  options: { name?: string; sourceUrl?: string }
-): Promise<{ ok: true; name: string; replaced: boolean } | { ok: false; error: string }> => {
+/** 导入源码（文件/URL 共用）：安装期沙箱探测失败会拒绝入库 */
+const installSource = async (content: string, options: { name?: string; sourceUrl?: string }) => {
   try {
     const { plugin, replaced } = await MusicSourcePluginStore.installFromSource(content, options);
     const pluginKey = `plugin:${plugin.id}` as Platform;
@@ -392,10 +389,14 @@ const installSource = async (
       selectedSources.value.push(pluginKey);
     }
     persistSelection();
-    return { ok: true, name: plugin.name, replaced };
+    message.success(
+      replaced
+        ? t('settings.playback.pluginSources.updated', { name: plugin.name })
+        : t('settings.playback.pluginSources.imported', { name: plugin.name })
+    );
   } catch (error: any) {
     console.error('音源插件导入失败:', error);
-    return { ok: false, error: error?.message ?? String(error) };
+    message.error(`${t('common.error')}：${error.message}`);
   }
 };
 
@@ -403,16 +404,7 @@ const importFromFile = async () => {
   try {
     const result = await window.api.importMusicSourcePlugin();
     if (result?.content) {
-      const res = await installSource(result.content, { name: result.name });
-      if (res.ok) {
-        message.success(
-          res.replaced
-            ? t('settings.playback.pluginSources.updated', { name: res.name })
-            : t('settings.playback.pluginSources.imported', { name: res.name })
-        );
-      } else {
-        message.error(`${t('common.error')}：${res.error}`);
-      }
+      await installSource(result.content, { name: result.name });
     }
   } catch (error: any) {
     console.error('导入本地音源插件失败:', error);
@@ -420,89 +412,24 @@ const importFromFile = async () => {
   }
 };
 
-/** 从一行文本里提取 http(s) URL（兼容「名字 + URL」「- URL」等格式） */
-const extractUrl = (line: string): string | null => {
-  const match = line.match(/https?:\/\/[^\s"'<>]+/);
-  return match ? match[0] : null;
-};
-
 const importFromUrl = async () => {
-  const raw = pluginUrl.value.trim();
-  if (!raw) return;
-
-  // 按行拆分，提取每行 URL；去重并跳过空行/注释行
-  const lines = raw
-    .split(/[\r\n]+/)
-    .map((l) => l.trim())
-    .filter(Boolean);
-  const urls: string[] = [];
-  const seen = new Set<string>();
-  let invalidLine = false;
-  for (const line of lines) {
-    if (/^[#;]/.test(line)) continue; // 注释行
-    const url = extractUrl(line);
-    if (!url) {
-      if (/^https?:\/\//.test(line) || line.includes('://')) invalidLine = true;
-      continue; // 纯说明文字（如清单标题）跳过
-    }
-    try {
-      new URL(url);
-    } catch {
-      invalidLine = true;
-      continue;
-    }
-    if (!seen.has(url)) {
-      seen.add(url);
-      urls.push(url);
-    }
-  }
-
-  if (!urls.length) {
+  const url = pluginUrl.value.trim();
+  if (!url) return;
+  try {
+    new URL(url);
+  } catch {
     message.error(t('settings.playback.lxMusic.scripts.invalidUrl'));
     return;
   }
 
   isImportingPlugin.value = true;
-  let ok = 0;
-  let updated = 0;
-  const failures: string[] = [];
   try {
-    for (const url of urls) {
-      try {
-        const result = await window.api.fetchMusicSourcePlugin(url);
-        const res = await installSource(result.content, {
-          name: result.name,
-          sourceUrl: result.url
-        });
-        if (res.ok) {
-          ok++;
-          if (res.replaced) updated++;
-        } else {
-          failures.push(`${result.name || url}: ${res.error}`);
-        }
-      } catch (error: any) {
-        console.error('从 URL 导入音源插件失败:', error);
-        failures.push(`${url}: ${error?.message ?? String(error)}`);
-      }
-    }
-    if (urls.length === 1 && ok === 1 && failures.length === 0) {
-      // 单条成功时沿用原来的提示语，体验不变
-      pluginUrl.value = '';
-    } else if (failures.length === 0) {
-      message.success(t('settings.playback.pluginSources.batchDone', { ok, updated }));
-      pluginUrl.value = '';
-    } else {
-      message.warning(
-        t('settings.playback.pluginSources.batchPartial', {
-          ok,
-          fail: failures.length,
-          reason: failures.slice(0, 3).join('；')
-        })
-      );
-    }
-    if (invalidLine) {
-      console.warn('[批量导入] 有无法识别的行已跳过');
-    }
+    const result = await window.api.fetchMusicSourcePlugin(url);
+    await installSource(result.content, { name: result.name, sourceUrl: result.url });
+    pluginUrl.value = '';
+  } catch (error: any) {
+    console.error('从 URL 导入音源插件失败:', error);
+    message.error(`${t('common.error')}：${error.message}`);
   } finally {
     isImportingPlugin.value = false;
   }

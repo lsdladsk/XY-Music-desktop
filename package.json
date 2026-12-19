@@ -152,6 +152,10 @@
         "filter": [
           "**/*"
         ]
+      },
+      {
+        "from": "sound_plugin.txt",
+        "to": "sound_plugin.txt"
       }
     ],
     "mac": {
