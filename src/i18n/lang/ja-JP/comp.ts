@@ -2,7 +2,7 @@ export default {
   more: 'もっと見る',
   guessYouLike: {
     title: 'おすすめ',
-    desc: 'お気に入りとローカルの再生履歴から生成（ログイン不要）',
+    desc: '好きな曲・お気に入り・ローカルの再生履歴から生成（ログイン不要）',
     refresh: '更新',
     emptyTitle: 'お気に入りや再生履歴がまだ十分ではありません',
     emptyDesc: 'まず曲をお気に入り登録するか聴いてからもう一度どうぞ',
@@ -19,8 +19,10 @@ export default {
     nextOne: '次の曲へ',
     reasonSimilar: '「{name}」を聴いたから',
     reasonFavorite: '「{name}」をお気に入りに登録したから',
+    reasonLiked: '「{name}」を好きになったから',
     reasonArtist: 'よく聴くアーティスト {name} の曲',
     reasonFavoriteArtist: 'お気に入りの曲のアーティスト {name}',
+    reasonLikedArtist: '好きな曲のアーティスト {name}',
     deckDone: 'このバッチは終了しました',
     deckDoneDesc: '評価を記録しました。更新して続けましょう'
   },
