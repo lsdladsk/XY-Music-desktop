@@ -18,6 +18,13 @@ export default {
     manualTheme: '手動切換',
     language: '語言設定',
     languageDesc: '切換顯示語言',
+    account: '帳戶',
+    notLoggedIn: '未登入',
+    logoutConfirm: '確定要登出目前帳號嗎？',
+    guessRatio: '猜你喜歡佔比',
+    guessRatioDesc: '收藏佔 {favorite}%，播放歷史佔 {history}%（預設 7 : 3）',
+    guessRatioFavorite: '收藏',
+    guessRatioHistory: '播放歷史',
     tokenManagement: 'Cookie管理',
     tokenManagementDesc: '管理網易雲音樂登入Cookie',
     tokenStatus: '目前Cookie狀態',
@@ -301,7 +308,9 @@ export default {
     author: '作者',
     authorDesc: 'XYMusicPlayer',
     messages: {
-      checkError: '檢查更新失敗，請稍後重試'
+      checkError: '檢查更新失敗，請稍後重試',
+      networkHint:
+        '如果無法存取 GitHub，請檢查網路或代理設定，也可以點擊「官網更新」手動下載安裝包。'
     }
   },
   validation: {

@@ -13,6 +13,7 @@ import { isElectron, isLyricWindow } from '@/utils';
 import { handleShortcutAction } from '@/utils/appShortcuts';
 import { LYRIC_CONFIG_CHANGE_EVENT, readLyricConfig, writeLyricConfig } from '@/utils/lyricConfig';
 
+import { APP_UPDATE_STATUS } from '../../shared/appUpdate';
 import type { NativeMenuCommand, NativeMenuState } from '../../shared/nativeMenu';
 
 export const useNativeMenu = (): void => {
@@ -151,12 +152,18 @@ export const useNativeMenu = (): void => {
       case 'resetZoom':
         setZoom100();
         break;
-      case 'checkUpdates':
+      case 'checkUpdates': {
         await openMainPage(
           router.currentRoute.value.path === '/mini' ? '/' : router.currentRoute.value.path
         );
-        await window.api.checkAppUpdate(true);
+        const result = await window.api.checkAppUpdate(true);
+        if (result.status === APP_UPDATE_STATUS.notAvailable) {
+          window.$message?.success(t('settings.about.latest'));
+        } else if (result.status === APP_UPDATE_STATUS.error) {
+          window.$message?.error(result.errorMessage || t('settings.about.messages.checkError'));
+        }
         break;
+      }
     }
   };
 

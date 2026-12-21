@@ -2,7 +2,7 @@
   <div v-if="isComponent ? favoriteSongs.length : true" class="favorite-page h-full flex flex-col">
     <!-- Header Section -->
     <div
-      class="flex items-center justify-between px-6 py-4 flex-shrink-0"
+      class="flex items-center justify-between px-6 h-[108px] flex-shrink-0"
       :class="setAnimationClass('animate__fadeInLeft')"
     >
       <div class="flex items-center gap-4">
@@ -89,21 +89,20 @@
 
     <!-- Main Content -->
     <div class="flex-grow min-h-0 px-2" :class="setAnimationClass('animate__bounceInRight')">
-      <n-scrollbar ref="scrollbarRef" class="h-full pr-4" @scroll="handleScroll">
+      <div
+        v-if="favoriteList.length === 0"
+        class="h-full flex flex-col items-center justify-center text-gray-400"
+      >
         <div
-          v-if="favoriteList.length === 0"
-          class="h-full flex flex-col items-center justify-center text-gray-400"
+          class="w-28 h-28 rounded-full bg-gray-100 dark:bg-neutral-800 flex items-center justify-center mb-4"
         >
-          <div
-            class="w-24 h-24 rounded-full bg-gray-100 dark:bg-neutral-800 flex items-center justify-center mb-4"
-          >
-            <i class="ri-heart-line text-4xl text-gray-300 dark:text-gray-600"></i>
-          </div>
-          <p>{{ t('favorite.emptyTip') }}</p>
+          <i class="ri-heart-line text-5xl text-gray-300 dark:text-gray-600"></i>
         </div>
+        <p>{{ t('favorite.emptyTip') }}</p>
+      </div>
 
+      <n-scrollbar v-else ref="scrollbarRef" class="h-full pr-4" @scroll="handleScroll">
         <div
-          v-else
           class="space-y-1"
           :class="{ 'max-w-[400px]': isComponent }"
           :style="{ paddingBottom: contentPaddingBottom }"

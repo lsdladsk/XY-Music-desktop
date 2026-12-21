@@ -18,6 +18,13 @@ export default {
     manualTheme: '手動切り替え',
     language: '言語設定',
     languageDesc: '表示言語を切り替え',
+    account: 'アカウント',
+    notLoggedIn: '未ログイン',
+    logoutConfirm: '現在のアカウントからログアウトしますか？',
+    guessRatio: 'おすすめの比率',
+    guessRatioDesc: 'お気に入り {favorite}%、再生履歴 {history}%（デフォルト 7 : 3）',
+    guessRatioFavorite: 'お気に入り',
+    guessRatioHistory: '再生履歴',
     tokenManagement: 'Cookie管理',
     tokenManagementDesc: 'NetEase Cloud MusicログインCookieを管理',
     tokenStatus: '現在のCookieステータス',
@@ -309,7 +316,9 @@ export default {
     author: '作者',
     authorDesc: 'XYMusicPlayer',
     messages: {
-      checkError: '更新確認に失敗しました。後でもう一度お試しください'
+      checkError: '更新確認に失敗しました。後でもう一度お試しください',
+      networkHint:
+        'GitHub に接続できない場合は、ネットワークまたはプロキシ設定を確認するか、「手動更新」からインストーラーをダウンロードしてください。'
     }
   },
   validation: {

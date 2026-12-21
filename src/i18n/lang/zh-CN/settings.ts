@@ -18,6 +18,13 @@ export default {
     manualTheme: '手动切换',
     language: '语言设置',
     languageDesc: '切换显示语言',
+    account: '账户',
+    notLoggedIn: '未登录',
+    logoutConfirm: '确定要退出当前账号吗？',
+    guessRatio: '猜你喜欢占比',
+    guessRatioDesc: '收藏占 {favorite}%，播放历史占 {history}%（默认 7 : 3）',
+    guessRatioFavorite: '收藏',
+    guessRatioHistory: '播放历史',
     tokenManagement: 'Cookie管理',
     tokenManagementDesc: '管理音乐登录Cookie',
     tokenStatus: '当前Cookie状态',
@@ -305,7 +312,8 @@ export default {
     author: '作者',
     authorDesc: 'XYMusicPlayer',
     messages: {
-      checkError: '检查更新失败，请稍后重试'
+      checkError: '检查更新失败，请稍后重试',
+      networkHint: '如果无法访问 GitHub，请检查网络或代理设置，也可以点击“官网更新”手动下载安装包。'
     }
   },
   validation: {

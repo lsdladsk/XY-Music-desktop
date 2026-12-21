@@ -2,10 +2,10 @@ export default {
   more: '更多',
   guessYouLike: {
     title: '猜你喜歡',
-    desc: '根據你的本地播放歷史生成，無需登入',
+    desc: '根據你的收藏和播放歷史生成，無需登入',
     refresh: '換一批',
-    emptyTitle: '還沒有足夠的播放記錄',
-    emptyDesc: '先去聽幾首歌，再回來看看吧',
+    emptyTitle: '還沒有足夠的收藏或播放記錄',
+    emptyDesc: '先去收藏或聽幾首歌，再回來看看吧',
     goHome: '去首頁',
     noResult: '暫時沒有找到合適的推薦，再試一次吧',
     loadFailed: '推薦載入失敗，請重試',
@@ -18,7 +18,9 @@ export default {
     play: '播放',
     nextOne: '換一個',
     reasonSimilar: '因為你聽過《{name}》',
+    reasonFavorite: '因為你收藏了《{name}》',
     reasonArtist: '來自你常聽的歌手 {name}',
+    reasonFavoriteArtist: '來自你收藏歌曲的歌手 {name}',
     deckDone: '這一批看完啦',
     deckDoneDesc: '喜歡 / 不喜歡已記錄，換一批繼續看看'
   },

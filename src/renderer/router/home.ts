@@ -11,6 +11,28 @@ const layoutRouter = [
     component: () => import('@/views/home/index.vue')
   },
   {
+    path: '/list',
+    name: 'list',
+    meta: {
+      title: 'comp.list',
+      icon: 'icon-Paper',
+      keepAlive: true,
+      isMobile: true
+    },
+    component: () => import('@/views/list/index.vue')
+  },
+  {
+    path: '/album',
+    name: 'album',
+    meta: {
+      title: 'comp.newAlbum.title',
+      icon: 'ri-album-fill',
+      keepAlive: true,
+      isMobile: true
+    },
+    component: () => import('@/views/album/index.vue')
+  },
+  {
     path: '/guess',
     name: 'guess',
     meta: {
@@ -67,6 +89,18 @@ const layoutRouter = [
       hideInSidebar: true
     },
     component: () => import('@/views/local-music/index.vue')
+  },
+  {
+    path: '/user',
+    name: 'user',
+    meta: {
+      title: 'comp.user',
+      icon: 'icon-Profile',
+      keepAlive: true,
+      noScroll: true,
+      isMobile: true
+    },
+    component: () => import('@/views/user/index.vue')
   },
   {
     path: '/set',

@@ -90,3 +90,35 @@ export const applyFeedbackToScore = (
   );
   return rawScore * artistFactor(weightSum) * songVerdictFactor(verdict, at, now);
 };
+
+/** 猜你喜欢默认占比：收藏 7 : 播放历史 3 */
+export const DEFAULT_GUESS_FAVORITE_WEIGHT = 7;
+export const DEFAULT_GUESS_HISTORY_WEIGHT = 3;
+
+/**
+ * 按占比分配「收藏」与「播放历史」两类种子的单首权重。
+ * - 两类都有种子：总权重按配置分配（默认 7 : 3），再均摊到各类每首种子上；
+ *   这样即使收藏数量远少于历史记录，收藏类整体仍占配置的比例。
+ * - 只有一类有种子：该类每首权重为 1（绝对值不影响排序，最终得分是线性缩放）。
+ * - 配置非法 / 都为 0：回退到默认 7 : 3。
+ */
+export const allocateSeedWeights = (
+  favoriteCount: number,
+  historyCount: number,
+  favoriteWeight: number = DEFAULT_GUESS_FAVORITE_WEIGHT,
+  historyWeight: number = DEFAULT_GUESS_HISTORY_WEIGHT
+): { favorite: number; history: number } => {
+  const hasFavorite = favoriteCount > 0;
+  const hasHistory = historyCount > 0;
+  if (!hasFavorite && !hasHistory) return { favorite: 0, history: 0 };
+  if (!hasFavorite) return { favorite: 0, history: 1 };
+  if (!hasHistory) return { favorite: 1, history: 0 };
+
+  let fav = Number.isFinite(favoriteWeight) && favoriteWeight >= 0 ? favoriteWeight : 0;
+  let hist = Number.isFinite(historyWeight) && historyWeight >= 0 ? historyWeight : 0;
+  if (fav + hist <= 0) {
+    fav = DEFAULT_GUESS_FAVORITE_WEIGHT;
+    hist = DEFAULT_GUESS_HISTORY_WEIGHT;
+  }
+  return { favorite: fav / favoriteCount, history: hist / historyCount };
+};

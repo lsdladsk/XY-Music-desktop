@@ -9,7 +9,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <div class="app-icon">
-          <img src="@/assets/logo.png" alt="App Icon" />
+          <img src="@/assets/icon.png" alt="App Icon" />
         </div>
         <div class="app-info">
           <h2 class="app-name">XYMusicPlayer {{ config.version }}</h2>

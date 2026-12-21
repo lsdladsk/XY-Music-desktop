@@ -18,6 +18,13 @@ export default {
     manualTheme: '수동 전환',
     language: '언어 설정',
     languageDesc: '표시 언어 전환',
+    account: '계정',
+    notLoggedIn: '로그인되지 않음',
+    logoutConfirm: '현재 계정에서 로그아웃하시겠습니까?',
+    guessRatio: '추천 비율',
+    guessRatioDesc: '즐겨찾기 {favorite}%, 재생 기록 {history}% (기본 7 : 3)',
+    guessRatioFavorite: '즐겨찾기',
+    guessRatioHistory: '재생 기록',
     tokenManagement: 'Cookie 관리',
     tokenManagementDesc: '넷이즈 클라우드 뮤직 로그인 Cookie 관리',
     tokenStatus: '현재 Cookie 상태',
@@ -310,7 +317,9 @@ export default {
     author: '작성자',
     authorDesc: 'XYMusicPlayer',
     messages: {
-      checkError: '업데이트 확인 실패, 나중에 다시 시도하세요'
+      checkError: '업데이트 확인 실패, 나중에 다시 시도하세요',
+      networkHint:
+        'GitHub에 연결할 수 없는 경우 네트워크 또는 프록시 설정을 확인하거나 "수동 업데이트"를 눌러 설치 파일을 다운로드하세요.'
     }
   },
   validation: {

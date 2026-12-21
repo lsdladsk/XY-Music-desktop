@@ -1,5 +1,23 @@
 <template>
   <setting-section :title="t('settings.sections.basic')">
+    <setting-item :title="t('settings.basic.account')">
+      <template #description>
+        <div v-if="userStore.user" class="flex items-center gap-2">
+          <n-avatar circle :size="24" :src="getImgUrl(userStore.user.avatarUrl)" />
+          <span>{{ userStore.user.nickname }}</span>
+        </div>
+        <span v-else>{{ t('settings.basic.notLoggedIn') }}</span>
+      </template>
+      <template #action>
+        <div class="flex gap-2">
+          <s-btn v-if="userStore.user" variant="danger" @click="handleLogout">
+            {{ t('settings.logout') }}
+          </s-btn>
+          <s-btn v-else @click="toLogin">{{ t('comp.searchBar.toLogin') }}</s-btn>
+        </div>
+      </template>
+    </setting-item>
+
     <setting-item
       :title="t('settings.basic.themeMode')"
       :description="t('settings.basic.themeModeDesc')"
@@ -87,6 +105,68 @@
       </div>
     </div>
 
+    <setting-item :title="t('settings.basic.guessRatio')">
+      <template #description>
+        {{ t('settings.basic.guessRatioDesc', guessProportion) }}
+      </template>
+      <template #action>
+        <div class="flex w-56 flex-col gap-2 max-md:w-full">
+          <div class="flex items-center gap-3">
+            <span class="w-16 flex-shrink-0 text-xs text-gray-500">
+              {{ t('settings.basic.guessRatioFavorite') }}
+            </span>
+            <n-slider
+              v-model:value="setData.guessFavoriteWeight"
+              :min="0"
+              :max="10"
+              :step="1"
+              class="flex-1"
+            />
+            <span class="w-6 text-right text-xs tabular-nums">{{
+              setData.guessFavoriteWeight
+            }}</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-16 flex-shrink-0 text-xs text-gray-500">
+              {{ t('settings.basic.guessRatioHistory') }}
+            </span>
+            <n-slider
+              v-model:value="setData.guessHistoryWeight"
+              :min="0"
+              :max="10"
+              :step="1"
+              class="flex-1"
+            />
+            <span class="w-6 text-right text-xs tabular-nums">{{
+              setData.guessHistoryWeight
+            }}</span>
+          </div>
+        </div>
+      </template>
+    </setting-item>
+
+    <setting-item :title="t('settings.basic.tokenManagement')">
+      <template #description>
+        <div class="text-sm text-gray-500 mb-2">
+          {{ t('settings.basic.tokenStatus') }}:
+          {{ currentToken ? t('settings.basic.tokenSet') : t('settings.basic.tokenNotSet') }}
+        </div>
+        <div v-if="currentToken" class="text-xs text-gray-400 mb-2 font-mono break-all">
+          {{ currentToken.substring(0, 50) }}...
+        </div>
+      </template>
+      <template #action>
+        <div class="flex gap-2">
+          <s-btn @click="showTokenModal = true">
+            {{ currentToken ? t('settings.basic.modifyToken') : t('settings.basic.setToken') }}
+          </s-btn>
+          <s-btn v-if="currentToken" variant="danger" @click="clearToken">
+            {{ t('settings.basic.clearToken') }}
+          </s-btn>
+        </div>
+      </template>
+    </setting-item>
+
     <setting-item :title="t('settings.basic.animation')">
       <template #description>
         <div class="flex items-center gap-2">
@@ -143,17 +223,29 @@
         <template #unchecked><i class="ri-cpu-line"></i></template>
       </n-switch>
     </setting-item>
+
+    <cookie-settings-modal
+      v-model:show="showTokenModal"
+      :initial-value="currentToken"
+      @save="handleTokenSave"
+    />
   </setting-section>
 </template>
 
 <script setup lang="ts">
 import { computed, h, inject, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
 
+import { getUserDetail } from '@/api/login';
+import CookieSettingsModal from '@/components/settings/CookieSettingsModal.vue';
 import { useSettingsStore } from '@/store/modules/settings';
-import { isElectron, isMobile } from '@/utils';
+import { useUserStore } from '@/store/modules/user';
+import { getImgUrl, isElectron, isMobile } from '@/utils';
+import { clearLoginStatus } from '@/utils/auth';
 
-import { SETTINGS_DATA_KEY, SETTINGS_MESSAGE_KEY } from '../keys';
+import { SETTINGS_DATA_KEY, SETTINGS_DIALOG_KEY, SETTINGS_MESSAGE_KEY } from '../keys';
+import SBtn from '../SBtn.vue';
 import SettingItem from '../SettingItem.vue';
 import SettingSection from '../SettingSection.vue';
 import SInput from '../SInput.vue';
@@ -167,8 +259,25 @@ const fontPreviews = [
 
 const { t } = useI18n();
 const settingsStore = useSettingsStore();
+const userStore = useUserStore();
+const router = useRouter();
 const setData = inject(SETTINGS_DATA_KEY)!;
 const message = inject(SETTINGS_MESSAGE_KEY)!;
+const dialog = inject(SETTINGS_DIALOG_KEY)!;
+
+const toLogin = () => router.push('/user');
+
+const handleLogout = () => {
+  dialog.warning({
+    title: t('settings.logout'),
+    content: t('settings.basic.logoutConfirm'),
+    positiveText: t('common.confirm'),
+    negativeText: t('common.cancel'),
+    onPositiveClick: () => {
+      userStore.handleLogout();
+    }
+  });
+};
 
 const isDarkTheme = computed({
   get: () => settingsStore.theme === 'dark',
@@ -178,6 +287,16 @@ const isDarkTheme = computed({
 const handleAutoThemeChange = (value: boolean) => {
   settingsStore.setAutoTheme(value);
 };
+
+const guessProportion = computed(() => {
+  const fav = Number(setData.value?.guessFavoriteWeight);
+  const hist = Number(setData.value?.guessHistoryWeight);
+  const favSafe = Number.isFinite(fav) && fav >= 0 ? fav : 7;
+  const histSafe = Number.isFinite(hist) && hist >= 0 ? hist : 3;
+  if (favSafe + histSafe <= 0) return { favorite: 70, history: 30 };
+  const favorite = Math.round((favSafe / (favSafe + histSafe)) * 100);
+  return { favorite, history: 100 - favorite };
+});
 
 const gpuAccelerationChanged = ref(false);
 
@@ -224,6 +343,52 @@ watch(
     if (newFont) {
       selectedFonts.value = newFont === 'system-ui' ? [] : newFont.split(',');
     }
+  },
+  { immediate: true }
+);
+
+const showTokenModal = ref(false);
+const currentToken = ref(localStorage.getItem('token') || '');
+
+const handleTokenSave = async (token: string) => {
+  const originalToken = localStorage.getItem('token');
+  localStorage.setItem('token', token);
+
+  try {
+    const user = await getUserDetail();
+    if (user.data && user.data.profile) {
+      userStore.setUser(user.data.profile);
+      // 补写登录类型，避免残留的 uid 等旧类型让云端收藏/心动模式判成无权限
+      userStore.setLoginType('cookie');
+      currentToken.value = token;
+      message.success(t('settings.cookie.message.saveSuccess'));
+      setTimeout(() => window.location.reload(), 1000);
+    } else {
+      if (originalToken) localStorage.setItem('token', originalToken);
+      else localStorage.removeItem('token');
+      message.error(t('settings.cookie.message.saveError'));
+    }
+  } catch {
+    if (originalToken) localStorage.setItem('token', originalToken);
+    else localStorage.removeItem('token');
+    message.error(t('settings.cookie.message.saveError'));
+  }
+};
+
+const clearToken = () => {
+  // 只删 token/user 会让 loginType/uidLogin 残留，登录态判据跟磁盘不一致
+  clearLoginStatus();
+  userStore.user = null;
+  userStore.setLoginType(null);
+  currentToken.value = '';
+  message.success(t('settings.basic.clearToken') + '成功');
+  setTimeout(() => window.location.reload(), 1000);
+};
+
+watch(
+  () => localStorage.getItem('token'),
+  (newToken) => {
+    currentToken.value = newToken || '';
   },
   { immediate: true }
 );

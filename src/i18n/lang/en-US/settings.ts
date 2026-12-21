@@ -18,6 +18,13 @@ export default {
     manualTheme: 'Manual Switch',
     language: 'Language Settings',
     languageDesc: 'Change display language',
+    account: 'Account',
+    notLoggedIn: 'Not signed in',
+    logoutConfirm: 'Are you sure you want to sign out?',
+    guessRatio: 'For You Ratio',
+    guessRatioDesc: 'Favorites {favorite}%, play history {history}% (default 7 : 3)',
+    guessRatioFavorite: 'Favorites',
+    guessRatioHistory: 'Play history',
     tokenManagement: 'Cookie Management',
     tokenManagementDesc: 'Manage NetEase Cloud Music login Cookie',
     tokenStatus: 'Current Cookie Status',
@@ -311,7 +318,9 @@ export default {
     author: 'Author',
     authorDesc: 'XYMusicPlayer',
     messages: {
-      checkError: 'Failed to check for updates, please try again later'
+      checkError: 'Failed to check for updates, please try again later',
+      networkHint:
+        'If GitHub is unreachable, check your network or proxy settings, or click "Manual Update" to download the installer.'
     }
   },
   validation: {

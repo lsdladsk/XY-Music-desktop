@@ -2,10 +2,10 @@ export default {
   more: '更多',
   guessYouLike: {
     title: '猜你喜欢',
-    desc: '根据你的本地播放历史生成，无需登录',
+    desc: '根据你的收藏和播放历史生成，无需登录',
     refresh: '换一批',
-    emptyTitle: '还没有足够的播放记录',
-    emptyDesc: '先去听几首歌，再回来看看吧',
+    emptyTitle: '还没有足够的收藏或播放记录',
+    emptyDesc: '先去收藏或听几首歌，再回来看看吧',
     goHome: '去首页',
     noResult: '暂时没有找到合适的推荐，再试一次吧',
     loadFailed: '推荐加载失败，请重试',
@@ -18,7 +18,9 @@ export default {
     play: '播放',
     nextOne: '换一个',
     reasonSimilar: '因为你听过《{name}》',
+    reasonFavorite: '因为你收藏了《{name}》',
     reasonArtist: '来自你常听的歌手 {name}',
+    reasonFavoriteArtist: '来自你收藏歌曲的歌手 {name}',
     deckDone: '这一批看完啦',
     deckDoneDesc: '喜欢 / 不喜欢已记录，换一批继续看看'
   },

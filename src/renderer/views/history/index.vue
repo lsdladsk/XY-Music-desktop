@@ -2,7 +2,7 @@
   <div class="history-page h-full flex flex-col">
     <!-- Header Section -->
     <div
-      class="flex flex-col gap-4 px-6 pt-4 pb-2 flex-shrink-0"
+      class="flex flex-col gap-4 px-6 pt-4 pb-2 h-[108px] flex-shrink-0"
       :class="setAnimationClass('animate__fadeInRight')"
       v-if="!isMobile"
     >
@@ -70,9 +70,21 @@
     </div>
 
     <!-- List Content -->
-    <div class="flex-grow min-h-0 px-2 mt-2" :class="setAnimationClass('animate__bounceInLeft')">
-      <n-scrollbar ref="scrollbarRef" class="h-full pr-4" :size="100" @scroll="handleScroll">
-        <div class="pb-24 space-y-1">
+    <div class="flex-grow min-h-0 px-2" :class="setAnimationClass('animate__bounceInLeft')">
+      <div
+        v-if="displayList.length === 0 && !loading"
+        class="h-full flex flex-col items-center justify-center text-gray-400"
+      >
+        <div
+          class="w-28 h-28 rounded-full bg-gray-100 dark:bg-neutral-800 flex items-center justify-center mb-4"
+        >
+          <i class="ri-history-line text-5xl text-gray-300 dark:text-gray-600"></i>
+        </div>
+        <p>{{ t('history.noData') }}</p>
+      </div>
+
+      <n-scrollbar v-else ref="scrollbarRef" class="h-full pr-4" :size="100" @scroll="handleScroll">
+        <div class="pt-2 pb-24 space-y-1">
           <!-- 歌曲列表 -->
           <template v-if="currentCategory === 'songs'">
             <div
@@ -136,15 +148,6 @@
               @delete="handleDelAlbum(item)"
             />
           </template>
-
-          <div v-if="displayList.length === 0 && !loading" class="text-center py-12 text-gray-400">
-            <div
-              class="w-20 h-20 mx-auto rounded-full bg-gray-100 dark:bg-neutral-800 flex items-center justify-center mb-4"
-            >
-              <i class="ri-history-line text-3xl text-gray-300 dark:text-gray-600"></i>
-            </div>
-            <p>{{ t('history.noData') }}</p>
-          </div>
 
           <div v-if="loading" class="space-y-2 pt-2">
             <div

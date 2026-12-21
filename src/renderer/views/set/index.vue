@@ -50,6 +50,10 @@
           <system-tab />
         </div>
 
+        <div v-show="currentSection === 'about'" class="animate-fade-in">
+          <about-tab />
+        </div>
+
         <div class="h-20"></div>
         <play-bottom />
       </div>
@@ -70,6 +74,7 @@ import { isElectron } from '@/utils';
 import config from '../../../../package.json';
 import { createDefaultAppUpdateState } from '../../../shared/appUpdate';
 import { SETTINGS_DATA_KEY, SETTINGS_DIALOG_KEY, SETTINGS_MESSAGE_KEY } from './keys';
+import AboutTab from './tabs/AboutTab.vue';
 import ApplicationTab from './tabs/ApplicationTab.vue';
 import BasicTab from './tabs/BasicTab.vue';
 import NetworkTab from './tabs/NetworkTab.vue';
@@ -131,7 +136,8 @@ const settingSections: SettingSectionConfig[] = [
   { id: 'playback' },
   { id: 'application', electron: true },
   { id: 'network', electron: true },
-  { id: 'system', electron: true }
+  { id: 'system', electron: true },
+  { id: 'about' }
 ];
 
 const navSections = computed(() => {

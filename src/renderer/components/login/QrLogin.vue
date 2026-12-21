@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { useMessage } from 'naive-ui';
+import QRCode from 'qrcode';
 import { onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -40,7 +41,15 @@ const loadLogin = async () => {
     const qrKey = await getQrKey();
     const key = qrKey.data.data.unikey;
     const { data } = await createQr(key);
-    qrUrl.value = data.data.qrimg;
+    const qrData = data?.data || {};
+    // 网易云接口库返回的 qrimg 是“不支持二维码登录”的占位图，
+    // 真正的扫码地址在 qrurl 里，这里在本地把 qrurl 生成二维码
+    const qrContent = qrData.qrurl as string | undefined;
+    if (qrContent) {
+      qrUrl.value = await QRCode.toDataURL(qrContent, { width: 400, margin: 1 });
+    } else {
+      qrUrl.value = qrData.qrimg;
+    }
     qrStatus.value = 'active';
 
     const timer = timerIsQr(key);

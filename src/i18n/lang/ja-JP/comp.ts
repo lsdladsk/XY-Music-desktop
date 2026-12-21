@@ -2,10 +2,10 @@ export default {
   more: 'もっと見る',
   guessYouLike: {
     title: 'おすすめ',
-    desc: 'ローカルの再生履歴から生成（ログイン不要）',
+    desc: 'お気に入りとローカルの再生履歴から生成（ログイン不要）',
     refresh: '更新',
-    emptyTitle: '再生履歴がまだ十分ではありません',
-    emptyDesc: 'まず何曲か聴いてからもう一度どうぞ',
+    emptyTitle: 'お気に入りや再生履歴がまだ十分ではありません',
+    emptyDesc: 'まず曲をお気に入り登録するか聴いてからもう一度どうぞ',
     goHome: 'ホームへ',
     noResult: '適切なおすすめが見つかりませんでした。もう一度お試しください',
     loadFailed: 'おすすめの読み込みに失敗しました。再試行してください',
@@ -18,7 +18,9 @@ export default {
     play: '再生',
     nextOne: '次の曲へ',
     reasonSimilar: '「{name}」を聴いたから',
+    reasonFavorite: '「{name}」をお気に入りに登録したから',
     reasonArtist: 'よく聴くアーティスト {name} の曲',
+    reasonFavoriteArtist: 'お気に入りの曲のアーティスト {name}',
     deckDone: 'このバッチは終了しました',
     deckDoneDesc: '評価を記録しました。更新して続けましょう'
   },

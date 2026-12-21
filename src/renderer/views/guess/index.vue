@@ -46,7 +46,7 @@
         </div>
 
         <!-- 说明：评分与收藏 / 历史无关 -->
-        <p class="mb-8 flex items-center gap-1.5 text-xs text-neutral-400 dark:text-neutral-500">
+        <p class="mb-3 flex items-center gap-1.5 text-xs text-neutral-400 dark:text-neutral-500">
           <i class="ri-information-line flex-shrink-0 text-sm leading-none" />
           <span>{{ t('comp.guessYouLike.hint') }}</span>
         </p>
@@ -172,22 +172,22 @@
                   crossorigin="anonymous"
                 />
               </div>
-              <div class="mt-5 min-w-0 w-full text-center">
-                <h3 class="truncate text-xl font-bold text-neutral-900 dark:text-white">
+              <div class="mt-3 min-w-0 w-full text-center">
+                <h3 class="truncate text-lg font-bold text-neutral-900 dark:text-white">
                   {{ currentCard.name }}
                 </h3>
-                <p class="mt-1 truncate text-sm text-neutral-500 dark:text-neutral-400">
+                <p class="mt-0.5 truncate text-sm text-neutral-500 dark:text-neutral-400">
                   {{ artistNames(currentCard) }}
                 </p>
                 <p
                   v-if="currentReason"
-                  class="mt-2 inline-flex max-w-full items-center gap-1 rounded-full bg-neutral-100 px-3 py-1 text-xs text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400"
+                  class="mt-1.5 inline-flex max-w-full items-center gap-1 rounded-full bg-neutral-100 px-3 py-1 text-xs text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400"
                 >
                   <i class="ri-sparkling-line flex-shrink-0" />
                   <span class="truncate">{{ currentReason }}</span>
                 </p>
               </div>
-              <div class="mt-7 flex w-full items-center justify-center gap-6">
+              <div class="mt-4 flex w-full items-center justify-center gap-6">
                 <button
                   class="card-action card-action--dislike"
                   :aria-label="t('comp.guessYouLike.dislike')"
@@ -250,6 +250,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
+import { getMusicDetail } from '@/api/music';
 import { getArtistTopSongs, getSimilarSongs } from '@/api/recommend';
 import SongItem from '@/components/common/SongItem.vue';
 import { usePlayerStore } from '@/store';
@@ -258,9 +259,11 @@ import { useGuessFeedbackStore } from '@/store/modules/guessFeedback';
 import { usePlayerCoreStore } from '@/store/modules/playerCore';
 import { usePlayHistoryStore } from '@/store/modules/playHistory';
 import { usePlaylistStore } from '@/store/modules/playlist';
+import { useSettingsStore } from '@/store/modules/settings';
 import type { SongResult } from '@/types/music';
 import { getImgUrl } from '@/utils';
 import {
+  allocateSeedWeights,
   applyFeedbackToScore,
   buildArtistWeights,
   type GuessVerdict,
@@ -279,9 +282,12 @@ const playerCoreStore = usePlayerCoreStore();
 const playHistoryStore = usePlayHistoryStore();
 const favoriteStore = useFavoriteStore();
 const feedbackStore = useGuessFeedbackStore();
+const settingsStore = useSettingsStore();
 
 // 种子上限：最近听过的若干首
 const MAX_SEEDS = 10;
+// 收藏种子上限：最近收藏的若干首
+const MAX_FAVORITE_SEEDS = 10;
 // 喜欢过的歌额外作为种子的上限
 const MAX_EXTRA_LIKED_SEEDS = 6;
 // 每批展示上限
@@ -340,16 +346,67 @@ const getSeedHistory = () => {
     .slice(0, MAX_SEEDS);
 };
 
+/** 可参与推荐的本地收藏歌曲 ID（排除 B 站等非数字 ID） */
+const getFavoriteIds = (): number[] => {
+  const ids: number[] = [];
+  const seen = new Set<number>();
+  ((favoriteStore.favoriteList || []) as Array<number | string>).forEach((raw) => {
+    const id = Number(raw);
+    if (!Number.isFinite(id) || id <= 0 || seen.has(id)) return;
+    seen.add(id);
+    ids.push(id);
+  });
+  return ids;
+};
+
+interface FavoriteSeedInfo {
+  id: number;
+  name: string;
+  artistId?: number;
+  artistName?: string;
+}
+
+/** 取最近收藏的若干首并补全歌名/歌手信息（本地收藏只存了 ID） */
+const loadFavoriteSeedInfos = async (ids: number[]): Promise<FavoriteSeedInfo[]> => {
+  if (ids.length === 0) return [];
+  const picked = ids.slice(-MAX_FAVORITE_SEEDS);
+  try {
+    const { data } = await getMusicDetail(picked);
+    const songs = data?.songs || [];
+    const infos: FavoriteSeedInfo[] = [];
+    songs.forEach((song: any) => {
+      const id = Number(song?.id);
+      if (!Number.isFinite(id) || id <= 0) return;
+      const artist = song?.ar?.[0] || song?.artists?.[0];
+      const artistId = Number(artist?.id);
+      infos.push({
+        id,
+        name: song?.name || '',
+        artistId: Number.isFinite(artistId) && artistId > 0 ? artistId : undefined,
+        artistName: artist?.name
+      });
+    });
+    return infos;
+  } catch {
+    return [];
+  }
+};
+
 interface Seed {
   id: number;
   name: string;
   artistId?: number | string;
   artistName?: string;
   weight: number;
+  source: 'favorite' | 'history' | 'feedback';
 }
 
-/** 组装种子：最近播放历史 + 点过“喜欢”的推荐歌曲（额外种子） */
-const getSeeds = (now: number): Seed[] => {
+/**
+ * 组装种子：
+ * - 收藏歌曲与最近播放历史按设置占比分配权重（默认收藏 7 : 历史 3）；
+ * - 猜你喜欢里点过“喜欢”的推荐歌曲作为额外种子补充方向。
+ */
+const getSeeds = async (now: number): Promise<Seed[]> => {
   const seeds = new Map<string, Seed>();
   const entries = feedbackStore.entries;
 
@@ -360,28 +417,57 @@ const getSeeds = (now: number): Seed[] => {
       seeds.set(key, seed);
       return;
     }
-    existing.weight = Math.max(existing.weight, seed.weight);
+    if (seed.weight > existing.weight) {
+      existing.weight = seed.weight;
+      existing.source = seed.source;
+    }
     if (!existing.artistId && seed.artistId) {
       existing.artistId = seed.artistId;
       existing.artistName = seed.artistName;
     }
   };
 
-  // 1. 最近播放历史
-  getSeedHistory().forEach((item) => {
+  const historyItems = getSeedHistory();
+  const favoriteInfos = await loadFavoriteSeedInfos(getFavoriteIds());
+  const { favorite: favoriteBase, history: historyBase } = allocateSeedWeights(
+    favoriteInfos.length,
+    historyItems.length,
+    Number(settingsStore.setData?.guessFavoriteWeight),
+    Number(settingsStore.setData?.guessHistoryWeight)
+  );
+
+  // 1. 收藏歌曲
+  favoriteInfos.forEach((item) => {
+    const entry = entries[String(item.id)];
+    const factor = entry ? seedWeightForVerdict(entry.verdict, entry.at, now) : 1;
+    addOrBoost({
+      id: item.id,
+      name: item.name,
+      artistId: item.artistId,
+      artistName: item.artistName,
+      weight: favoriteBase * factor,
+      source: 'favorite'
+    });
+  });
+
+  // 2. 最近播放历史
+  historyItems.forEach((item) => {
     const id = Number(item.id);
     const entry = entries[String(id)];
     const artist = item.ar?.[0] || item.artists?.[0];
+    const factor = entry ? seedWeightForVerdict(entry.verdict, entry.at, now) : 1;
     addOrBoost({
       id,
       name: item.name || '',
       artistId: artist?.id,
       artistName: artist?.name,
-      weight: entry ? seedWeightForVerdict(entry.verdict, entry.at, now) : 1
+      weight: historyBase * factor,
+      source: 'history'
     });
   });
 
-  // 2. 喜欢过的推荐歌曲也作为种子，带动推荐方向
+  // 3. 喜欢过的推荐歌曲也作为种子，带动推荐方向
+  const extraBase = historyBase > 0 ? historyBase : favoriteBase > 0 ? favoriteBase : 1;
   Object.values(entries)
     .filter((entry) => entry.verdict === 'like')
     .sort((a, b) => b.at - a.at)
@@ -395,7 +481,8 @@ const getSeeds = (now: number): Seed[] => {
         name: entry.name,
         artistId: entry.artistIds?.[0],
         artistName: entry.artist,
-        weight: seedWeightForVerdict('like', entry.at, now)
+        weight: extraBase * seedWeightForVerdict('like', entry.at, now),
+        source: 'feedback'
       });
     });
 
@@ -497,16 +584,16 @@ const nextBatch = () => {
 
 const generate = async () => {
   const now = Date.now();
-  const seeds = getSeeds(now);
-  hasHistory.value = seeds.length > 0;
-  if (seeds.length === 0) {
-    recommendSongs.value = [];
-    return;
-  }
-
   loading.value = true;
   loadFailed.value = false;
   try {
+    const seeds = await getSeeds(now);
+    hasHistory.value = seeds.length > 0;
+    if (seeds.length === 0) {
+      recommendSongs.value = [];
+      return;
+    }
+
     const candidates = new Map<number, SongResult>();
     const rawScores = new Map<number, number>();
     const bestSources = new Map<number, { contribution: number; reason: string }>();
@@ -534,7 +621,12 @@ const generate = async () => {
         (async () => {
           try {
             const { data } = await getSimilarSongs(seed.id, SIMILAR_LIMIT);
-            const reason = t('comp.guessYouLike.reasonSimilar', { name: seed.name });
+            const reason = t(
+              seed.source === 'favorite'
+                ? 'comp.guessYouLike.reasonFavorite'
+                : 'comp.guessYouLike.reasonSimilar',
+              { name: seed.name }
+            );
             (data?.songs || []).forEach((song: any) => addCandidate(song, seed.weight, reason));
           } catch {
             // 单首失败不影响整体推荐
@@ -553,7 +645,12 @@ const generate = async () => {
           (async () => {
             try {
               const { data } = await getArtistTopSongs(seed.artistId as number | string);
-              const reason = t('comp.guessYouLike.reasonArtist', { name: seed.artistName || '' });
+              const reason = t(
+                seed.source === 'favorite'
+                  ? 'comp.guessYouLike.reasonFavoriteArtist'
+                  : 'comp.guessYouLike.reasonArtist',
+                { name: seed.artistName || '' }
+              );
               (data?.songs || [])
                 .slice(0, 20)
                 .forEach((song: any) => addCandidate(song, seed.weight * 0.5, reason));
@@ -569,6 +666,7 @@ const generate = async () => {
     const historyIds = new Set(
       (playHistoryStore.musicHistory || []).map((item) => Number(item.id))
     );
+    const favoriteIds = new Set(getFavoriteIds());
     const entries = feedbackStore.entries;
     const artistWeights = buildArtistWeights(Object.values(entries), now);
 
@@ -589,10 +687,12 @@ const generate = async () => {
         );
         return { song, finalScore, disliked: entry?.verdict === 'dislike' };
       })
-      // 听过的歌不再推荐，但点过“喜欢”的可以重复出现
+      // 听过的歌 / 收藏的歌不再推荐，但点过“喜欢”的可以重复出现
       .filter(({ song }) => {
         const id = Number(song.id);
-        return !historyIds.has(id) || entries[String(id)]?.verdict === 'like';
+        return (
+          (!historyIds.has(id) && !favoriteIds.has(id)) || entries[String(id)]?.verdict === 'like'
+        );
       })
       .sort((a, b) => {
         if (b.finalScore !== a.finalScore) return b.finalScore - a.finalScore;
@@ -797,8 +897,8 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   width: 100%;
-  max-width: 340px;
-  padding: 22px 22px 24px;
+  max-width: 320px;
+  padding: 14px 20px 16px;
   border-radius: 24px;
   border: 1px solid #f3f4f6;
   background: #fff;
@@ -810,10 +910,11 @@ onMounted(() => {
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
 }
 .guess-cover {
-  width: 100%;
+  width: min(100%, clamp(140px, 24vh, 260px));
+  margin: 0 auto;
   aspect-ratio: 1 / 1;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 16px;
   background: #f3f4f6;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
 
@@ -845,13 +946,13 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 52px;
+  width: 46px;
+  height: 46px;
   border-radius: 9999px;
   border: 1.5px solid #e5e7eb;
   background: #fff;
   color: #4b5563;
-  font-size: 20px;
+  font-size: 18px;
   transition: all 0.18s;
 }
 .dark .card-action-circle {
@@ -886,13 +987,13 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 58px;
-  height: 58px;
+  width: 52px;
+  height: 52px;
   border: none;
   border-radius: 9999px;
   background: #22c55e;
   color: #fff;
-  font-size: 24px;
+  font-size: 22px;
   cursor: pointer;
   box-shadow: 0 8px 20px rgba(34, 197, 94, 0.35);
   transition:
@@ -909,8 +1010,8 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 18px;
-  padding: 6px 14px;
+  margin-top: 8px;
+  padding: 4px 14px;
   border: none;
   border-radius: 9999px;
   background: transparent;
