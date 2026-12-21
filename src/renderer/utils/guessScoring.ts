@@ -91,67 +91,34 @@ export const applyFeedbackToScore = (
   return rawScore * artistFactor(weightSum) * songVerdictFactor(verdict, at, now);
 };
 
-/** 猜你喜欢默认占比：喜欢 5 : 收藏 3 : 播放历史 2 */
-export const DEFAULT_GUESS_LIKED_WEIGHT = 5;
-export const DEFAULT_GUESS_FAVORITE_WEIGHT = 3;
-export const DEFAULT_GUESS_HISTORY_WEIGHT = 2;
-
-export interface SeedWeightAllocation {
-  liked: number;
-  favorite: number;
-  history: number;
-}
+/** 猜你喜欢默认占比：收藏 7 : 播放历史 3 */
+export const DEFAULT_GUESS_FAVORITE_WEIGHT = 7;
+export const DEFAULT_GUESS_HISTORY_WEIGHT = 3;
 
 /**
- * 按占比分配「喜欢 / 收藏 / 播放历史」三类种子的单首权重。
- * - 优先级：喜欢 > 收藏 > 播放历史。某类没有种子时不占用权重，
- *   剩余类别仍按各自配置的比例分配（例如没有喜欢时，收藏与历史按 3 : 2；
- *   只剩历史时由历史拿满）。
- * - 只有一类有种子：该类每首权重为 1（绝对值不影响排序）。
- * - 配置全为 0 / 非法时：回退到默认 5 : 3 : 2。
+ * 按占比分配「收藏」与「播放历史」两类种子的单首权重。
+ * - 两类都有种子：总权重按配置分配（默认 7 : 3），再均摊到各类每首种子上；
+ *   这样即使收藏数量远少于历史记录，收藏类整体仍占配置的比例。
+ * - 只有一类有种子：该类每首权重为 1（绝对值不影响排序，最终得分是线性缩放）。
+ * - 配置非法 / 都为 0：回退到默认 7 : 3。
  */
 export const allocateSeedWeights = (
-  likedCount: number,
   favoriteCount: number,
   historyCount: number,
-  likedWeight: number = DEFAULT_GUESS_LIKED_WEIGHT,
   favoriteWeight: number = DEFAULT_GUESS_FAVORITE_WEIGHT,
   historyWeight: number = DEFAULT_GUESS_HISTORY_WEIGHT
-): SeedWeightAllocation => {
-  const counts = {
-    liked: Math.max(0, Number(likedCount) || 0),
-    favorite: Math.max(0, Number(favoriteCount) || 0),
-    history: Math.max(0, Number(historyCount) || 0)
-  };
-  const keys: Array<keyof SeedWeightAllocation> = ['liked', 'favorite', 'history'];
-  const present = keys.filter((key) => counts[key] > 0);
-  if (present.length === 0) return { liked: 0, favorite: 0, history: 0 };
+): { favorite: number; history: number } => {
+  const hasFavorite = favoriteCount > 0;
+  const hasHistory = historyCount > 0;
+  if (!hasFavorite && !hasHistory) return { favorite: 0, history: 0 };
+  if (!hasFavorite) return { favorite: 0, history: 1 };
+  if (!hasHistory) return { favorite: 1, history: 0 };
 
-  const sanitize = (value: number, fallback: number) =>
-    Number.isFinite(value) && value >= 0 ? value : fallback;
-  let weights: SeedWeightAllocation = {
-    liked: sanitize(likedWeight, DEFAULT_GUESS_LIKED_WEIGHT),
-    favorite: sanitize(favoriteWeight, DEFAULT_GUESS_FAVORITE_WEIGHT),
-    history: sanitize(historyWeight, DEFAULT_GUESS_HISTORY_WEIGHT)
-  };
-  const availableTotal = present.reduce((sum, key) => sum + weights[key], 0);
-  if (availableTotal <= 0) {
-    weights = {
-      liked: DEFAULT_GUESS_LIKED_WEIGHT,
-      favorite: DEFAULT_GUESS_FAVORITE_WEIGHT,
-      history: DEFAULT_GUESS_HISTORY_WEIGHT
-    };
+  let fav = Number.isFinite(favoriteWeight) && favoriteWeight >= 0 ? favoriteWeight : 0;
+  let hist = Number.isFinite(historyWeight) && historyWeight >= 0 ? historyWeight : 0;
+  if (fav + hist <= 0) {
+    fav = DEFAULT_GUESS_FAVORITE_WEIGHT;
+    hist = DEFAULT_GUESS_HISTORY_WEIGHT;
   }
-
-  const result: SeedWeightAllocation = { liked: 0, favorite: 0, history: 0 };
-  if (present.length === 1) {
-    // 只有一类有种子时，该类的权重总和归一到 1
-    const key = present[0];
-    result[key] = 1 / counts[key];
-    return result;
-  }
-  present.forEach((key) => {
-    result[key] = weights[key] / counts[key];
-  });
-  return result;
+  return { favorite: fav / favoriteCount, history: hist / historyCount };
 };

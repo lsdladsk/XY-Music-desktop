@@ -22,9 +22,7 @@ export default {
     notLoggedIn: '未ログイン',
     logoutConfirm: '現在のアカウントからログアウトしますか？',
     guessRatio: 'おすすめの比率',
-    guessRatioDesc:
-      '好き {liked}%、お気に入り {favorite}%、再生履歴 {history}%（デフォルト 5 : 3 : 2）',
-    guessRatioLiked: '好き',
+    guessRatioDesc: 'お気に入り {favorite}%、再生履歴 {history}%（デフォルト 7 : 3）',
     guessRatioFavorite: 'お気に入り',
     guessRatioHistory: '再生履歴',
     tokenManagement: 'Cookie管理',

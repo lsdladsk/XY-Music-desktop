@@ -113,19 +113,6 @@
         <div class="flex w-56 flex-col gap-2 max-md:w-full">
           <div class="flex items-center gap-3">
             <span class="w-16 flex-shrink-0 text-xs text-gray-500">
-              {{ t('settings.basic.guessRatioLiked') }}
-            </span>
-            <n-slider
-              v-model:value="setData.guessLikedWeight"
-              :min="0"
-              :max="10"
-              :step="1"
-              class="flex-1"
-            />
-            <span class="w-6 text-right text-xs tabular-nums">{{ setData.guessLikedWeight }}</span>
-          </div>
-          <div class="flex items-center gap-3">
-            <span class="w-16 flex-shrink-0 text-xs text-gray-500">
               {{ t('settings.basic.guessRatioFavorite') }}
             </span>
             <n-slider
@@ -302,21 +289,13 @@ const handleAutoThemeChange = (value: boolean) => {
 };
 
 const guessProportion = computed(() => {
-  const liked = Number(setData.value?.guessLikedWeight);
   const fav = Number(setData.value?.guessFavoriteWeight);
   const hist = Number(setData.value?.guessHistoryWeight);
-  const likedSafe = Number.isFinite(liked) && liked >= 0 ? liked : 5;
-  const favSafe = Number.isFinite(fav) && fav >= 0 ? fav : 3;
-  const histSafe = Number.isFinite(hist) && hist >= 0 ? hist : 2;
-  const total = likedSafe + favSafe + histSafe;
-  if (total <= 0) return { liked: 50, favorite: 30, history: 20 };
-  const likedPercent = Math.round((likedSafe / total) * 100);
-  const favoritePercent = Math.round((favSafe / total) * 100);
-  return {
-    liked: likedPercent,
-    favorite: favoritePercent,
-    history: 100 - likedPercent - favoritePercent
-  };
+  const favSafe = Number.isFinite(fav) && fav >= 0 ? fav : 7;
+  const histSafe = Number.isFinite(hist) && hist >= 0 ? hist : 3;
+  if (favSafe + histSafe <= 0) return { favorite: 70, history: 30 };
+  const favorite = Math.round((favSafe / (favSafe + histSafe)) * 100);
+  return { favorite, history: 100 - favorite };
 });
 
 const gpuAccelerationChanged = ref(false);

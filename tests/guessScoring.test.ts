@@ -89,48 +89,29 @@ describe('guessScoring · 喜欢/不喜欢打分', () => {
     expect(likedSong).toBeGreaterThan(neutral);
   });
 
-  it('种子权重分配：默认喜欢 5 : 收藏 3 : 历史 2，按占比均摊到每类每首种子', () => {
-    const weights = allocateSeedWeights(2, 4, 10);
-    // 喜欢总权重 5，收藏总权重 3，历史总权重 2
-    expect(weights.liked * 2).toBeCloseTo(5, 5);
-    expect(weights.favorite * 4).toBeCloseTo(3, 5);
-    expect(weights.history * 10).toBeCloseTo(2, 5);
-    expect(weights.liked).toBeGreaterThan(weights.favorite);
+  it('种子权重分配：默认收藏 7 : 历史 3，按占比均摊到每首种子', () => {
+    const weights = allocateSeedWeights(2, 10);
+    // 收藏总权重 7，历史总权重 3
+    expect(weights.favorite * 2).toBeCloseTo(7, 5);
+    expect(weights.history * 10).toBeCloseTo(3, 5);
     expect(weights.favorite).toBeGreaterThan(weights.history);
   });
 
-  it('种子权重分配：缺少某类时剩余类别按自身比例分担（喜欢 > 收藏 > 历史）', () => {
-    // 没有喜欢：收藏 3 : 历史 2
-    const noLiked = allocateSeedWeights(0, 2, 5);
-    expect(noLiked.liked).toBe(0);
-    expect(noLiked.favorite * 2).toBeCloseTo(3, 5);
-    expect(noLiked.history * 5).toBeCloseTo(2, 5);
+  it('种子权重分配：自定义比例、单边为空与非法配置', () => {
+    const custom = allocateSeedWeights(4, 4, 5, 5);
+    expect(custom.favorite).toBeCloseTo(1.25, 5);
+    expect(custom.history).toBeCloseTo(1.25, 5);
 
-    // 没有喜欢也没有收藏：历史拿满权重（只有一类时总和归一到 1）
-    const onlyHistory = allocateSeedWeights(0, 0, 5);
-    expect(onlyHistory).toEqual({ liked: 0, favorite: 0, history: 1 / 5 });
+    expect(allocateSeedWeights(0, 10)).toEqual({ favorite: 0, history: 1 });
+    expect(allocateSeedWeights(3, 0)).toEqual({ favorite: 1, history: 0 });
+    expect(allocateSeedWeights(0, 0)).toEqual({ favorite: 0, history: 0 });
 
-    // 只有喜欢：每首权重为 1/3
-    expect(allocateSeedWeights(3, 0, 0)).toEqual({ liked: 1 / 3, favorite: 0, history: 0 });
+    const fallback = allocateSeedWeights(2, 10, 0, 0);
+    expect(fallback.favorite * 2).toBeCloseTo(7, 5);
+    expect(fallback.history * 10).toBeCloseTo(3, 5);
 
-    // 三个都为空
-    expect(allocateSeedWeights(0, 0, 0)).toEqual({ liked: 0, favorite: 0, history: 0 });
-  });
-
-  it('种子权重分配：自定义比例与非法配置回退默认 5 : 3 : 2', () => {
-    const custom = allocateSeedWeights(2, 2, 2, 5, 5, 5);
-    expect(custom.liked).toBeCloseTo(2.5, 5);
-    expect(custom.favorite).toBeCloseTo(2.5, 5);
-    expect(custom.history).toBeCloseTo(2.5, 5);
-
-    const fallback = allocateSeedWeights(2, 4, 10, 0, 0, 0);
-    expect(fallback.liked * 2).toBeCloseTo(5, 5);
-    expect(fallback.favorite * 4).toBeCloseTo(3, 5);
-    expect(fallback.history * 10).toBeCloseTo(2, 5);
-
-    const negative = allocateSeedWeights(2, 4, 10, -1, -5, -2);
-    expect(negative.liked * 2).toBeCloseTo(5, 5);
-    expect(negative.favorite * 4).toBeCloseTo(3, 5);
-    expect(negative.history * 10).toBeCloseTo(2, 5);
+    const negative = allocateSeedWeights(2, 10, -1, -5);
+    expect(negative.favorite * 2).toBeCloseTo(7, 5);
+    expect(negative.history * 10).toBeCloseTo(3, 5);
   });
 });

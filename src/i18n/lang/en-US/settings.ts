@@ -22,9 +22,7 @@ export default {
     notLoggedIn: 'Not signed in',
     logoutConfirm: 'Are you sure you want to sign out?',
     guessRatio: 'For You Ratio',
-    guessRatioDesc:
-      'Likes {liked}%, favorites {favorite}%, play history {history}% (default 5 : 3 : 2)',
-    guessRatioLiked: 'Likes',
+    guessRatioDesc: 'Favorites {favorite}%, play history {history}% (default 7 : 3)',
     guessRatioFavorite: 'Favorites',
     guessRatioHistory: 'Play history',
     tokenManagement: 'Cookie Management',

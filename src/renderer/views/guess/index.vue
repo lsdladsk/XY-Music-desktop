@@ -281,10 +281,12 @@ const favoriteStore = useFavoriteStore();
 const feedbackStore = useGuessFeedbackStore();
 const settingsStore = useSettingsStore();
 
-// 播放历史种子：最近听过的若干首
+// 种子上限：最近听过的若干首
 const MAX_SEEDS = 10;
-// 收藏详情批量查询每批数量
-const FAVORITE_DETAIL_CHUNK = 200;
+// 收藏种子上限：最近收藏的若干首
+const MAX_FAVORITE_SEEDS = 10;
+// 喜欢过的歌额外作为种子的上限
+const MAX_EXTRA_LIKED_SEEDS = 6;
 // 每批展示上限
 const MAX_RESULTS = 20;
 // 每个种子请求的相似歌曲数量（扩大候选池，「换一批」可从池中继续挑）
@@ -361,38 +363,30 @@ interface FavoriteSeedInfo {
   artistName?: string;
 }
 
-/** 取全部收藏歌曲并分批补全歌名/歌手信息（本地收藏只存了 ID） */
+/** 取最近收藏的若干首并补全歌名/歌手信息（本地收藏只存了 ID） */
 const loadFavoriteSeedInfos = async (ids: number[]): Promise<FavoriteSeedInfo[]> => {
   if (ids.length === 0) return [];
-  const chunks: number[][] = [];
-  for (let i = 0; i < ids.length; i += FAVORITE_DETAIL_CHUNK) {
-    chunks.push(ids.slice(i, i + FAVORITE_DETAIL_CHUNK));
+  const picked = ids.slice(-MAX_FAVORITE_SEEDS);
+  try {
+    const { data } = await getMusicDetail(picked);
+    const songs = data?.songs || [];
+    const infos: FavoriteSeedInfo[] = [];
+    songs.forEach((song: any) => {
+      const id = Number(song?.id);
+      if (!Number.isFinite(id) || id <= 0) return;
+      const artist = song?.ar?.[0] || song?.artists?.[0];
+      const artistId = Number(artist?.id);
+      infos.push({
+        id,
+        name: song?.name || '',
+        artistId: Number.isFinite(artistId) && artistId > 0 ? artistId : undefined,
+        artistName: artist?.name
+      });
+    });
+    return infos;
+  } catch {
+    return [];
   }
-  const infos: FavoriteSeedInfo[] = [];
-  const seen = new Set<number>();
-  await Promise.all(
-    chunks.map(async (chunk) => {
-      try {
-        const { data } = await getMusicDetail(chunk);
-        (data?.songs || []).forEach((song: any) => {
-          const id = Number(song?.id);
-          if (!Number.isFinite(id) || id <= 0 || seen.has(id)) return;
-          seen.add(id);
-          const artist = song?.ar?.[0] || song?.artists?.[0];
-          const artistId = Number(artist?.id);
-          infos.push({
-            id,
-            name: song?.name || '',
-            artistId: Number.isFinite(artistId) && artistId > 0 ? artistId : undefined,
-            artistName: artist?.name
-          });
-        });
-      } catch {
-        // 单批失败不影响其余收藏
-      }
-    })
-  );
-  return infos;
 };
 
 interface Seed {
@@ -406,8 +400,8 @@ interface Seed {
 
 /**
  * 组装种子：
- * - 猜你喜欢里点过“喜欢”的歌曲、收藏歌曲、最近播放历史按设置占比分配权重（默认 5 : 3 : 2）；
- * - 某类没有种子时自动把权重让给其余类别（喜欢 > 收藏 > 播放历史）。
+ * - 收藏歌曲与最近播放历史按设置占比分配权重（默认收藏 7 : 历史 3）；
+ * - 猜你喜欢里点过“喜欢”的推荐歌曲作为额外种子补充方向。
  */
 const getSeeds = async (now: number): Promise<Seed[]> => {
   const seeds = new Map<string, Seed>();
@@ -432,47 +426,28 @@ const getSeeds = async (now: number): Promise<Seed[]> => {
 
   const historyItems = getSeedHistory();
   const favoriteInfos = await loadFavoriteSeedInfos(getFavoriteIds());
-  const likedEntries = Object.values(entries).filter(
-    (entry) => entry.verdict === 'like' && Number(entry.id) > 0
-  );
-  const {
-    liked: likedBase,
-    favorite: favoriteBase,
-    history: historyBase
-  } = allocateSeedWeights(
-    likedEntries.length,
+  const { favorite: favoriteBase, history: historyBase } = allocateSeedWeights(
     favoriteInfos.length,
     historyItems.length,
-    Number(settingsStore.setData?.guessLikedWeight),
     Number(settingsStore.setData?.guessFavoriteWeight),
     Number(settingsStore.setData?.guessHistoryWeight)
   );
 
-  // 1. 喜欢过的歌曲（全部计入，老喜欢也作数）
-  likedEntries.forEach((entry) => {
-    addOrBoost({
-      id: Number(entry.id),
-      name: entry.name,
-      artistId: entry.artistIds?.[0],
-      artistName: entry.artist,
-      weight: likedBase,
-      source: 'feedback'
-    });
-  });
-
-  // 2. 收藏歌曲（全部计入，不只取最近几首）
+  // 1. 收藏歌曲
   favoriteInfos.forEach((item) => {
+    const entry = entries[String(item.id)];
+    const factor = entry ? seedWeightForVerdict(entry.verdict, entry.at, now) : 1;
     addOrBoost({
       id: item.id,
       name: item.name,
       artistId: item.artistId,
       artistName: item.artistName,
-      weight: favoriteBase,
+      weight: favoriteBase * factor,
       source: 'favorite'
     });
   });
 
-  // 3. 最近播放历史
+  // 2. 最近播放历史
   historyItems.forEach((item) => {
     const id = Number(item.id);
     const entry = entries[String(id)];
@@ -487,6 +462,26 @@ const getSeeds = async (now: number): Promise<Seed[]> => {
       source: 'history'
     });
   });
+
+  // 3. 喜欢过的推荐歌曲也作为种子，带动推荐方向
+  const extraBase = historyBase > 0 ? historyBase : favoriteBase > 0 ? favoriteBase : 1;
+  Object.values(entries)
+    .filter((entry) => entry.verdict === 'like')
+    .sort((a, b) => b.at - a.at)
+    .slice(0, MAX_EXTRA_LIKED_SEEDS)
+    .forEach((entry) => {
+      const id = Number(entry.id);
+      if (!Number.isFinite(id) || id <= 0) return;
+      if (seeds.has(String(id))) return;
+      addOrBoost({
+        id,
+        name: entry.name,
+        artistId: entry.artistIds?.[0],
+        artistName: entry.artist,
+        weight: extraBase * seedWeightForVerdict('like', entry.at, now),
+        source: 'feedback'
+      });
+    });
 
   return Array.from(seeds.values()).filter((seed) => Number.isFinite(seed.id) && seed.id > 0);
 };
@@ -623,13 +618,12 @@ const generate = async () => {
         (async () => {
           try {
             const { data } = await getSimilarSongs(seed.id, SIMILAR_LIMIT);
-            const reasonKey =
+            const reason = t(
               seed.source === 'favorite'
                 ? 'comp.guessYouLike.reasonFavorite'
-                : seed.source === 'feedback'
-                  ? 'comp.guessYouLike.reasonLiked'
-                  : 'comp.guessYouLike.reasonSimilar';
-            const reason = t(reasonKey, { name: seed.name });
+                : 'comp.guessYouLike.reasonSimilar',
+              { name: seed.name }
+            );
             (data?.songs || []).forEach((song: any) => addCandidate(song, seed.weight, reason));
           } catch {
             // 单首失败不影响整体推荐
@@ -648,13 +642,12 @@ const generate = async () => {
           (async () => {
             try {
               const { data } = await getArtistTopSongs(seed.artistId as number | string);
-              const reasonKey =
+              const reason = t(
                 seed.source === 'favorite'
                   ? 'comp.guessYouLike.reasonFavoriteArtist'
-                  : seed.source === 'feedback'
-                    ? 'comp.guessYouLike.reasonLikedArtist'
-                    : 'comp.guessYouLike.reasonArtist';
-              const reason = t(reasonKey, { name: seed.artistName || '' });
+                  : 'comp.guessYouLike.reasonArtist',
+                { name: seed.artistName || '' }
+              );
               (data?.songs || [])
                 .slice(0, 20)
                 .forEach((song: any) => addCandidate(song, seed.weight * 0.5, reason));
