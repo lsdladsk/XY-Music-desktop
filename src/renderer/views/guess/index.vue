@@ -6,13 +6,10 @@
         <div class="mb-4 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <h1
-              class="mb-2 text-3xl font-bold tracking-tight text-neutral-900 dark:text-white md:text-4xl"
+              class="mb-0 text-3xl font-bold tracking-tight text-neutral-900 dark:text-white md:text-4xl"
             >
               {{ t('comp.guessYouLike.title') }}
             </h1>
-            <p class="text-neutral-500 dark:text-neutral-400">
-              {{ t('comp.guessYouLike.desc') }}
-            </p>
           </div>
           <div v-if="showControls" class="flex w-fit items-center gap-2">
             <!-- 模式切换：抽卡 / 列表 -->
@@ -161,7 +158,7 @@
         </div>
 
         <!-- 抽卡模式 -->
-        <div v-else class="flex flex-col items-center pb-10 pt-2">
+        <div v-else class="flex flex-col items-center pb-10 pt-1">
           <transition name="card-swap" mode="out-in">
             <!-- 当前卡片 -->
             <div v-if="currentCard" :key="currentCard.id" class="guess-card">
@@ -284,12 +281,10 @@ const favoriteStore = useFavoriteStore();
 const feedbackStore = useGuessFeedbackStore();
 const settingsStore = useSettingsStore();
 
-// 种子上限：最近听过的若干首
+// 播放历史种子：最近听过的若干首
 const MAX_SEEDS = 10;
-// 收藏种子上限：最近收藏的若干首
-const MAX_FAVORITE_SEEDS = 10;
-// 喜欢过的歌额外作为种子的上限
-const MAX_EXTRA_LIKED_SEEDS = 6;
+// 收藏详情批量查询每批数量
+const FAVORITE_DETAIL_CHUNK = 200;
 // 每批展示上限
 const MAX_RESULTS = 20;
 // 每个种子请求的相似歌曲数量（扩大候选池，「换一批」可从池中继续挑）
@@ -366,30 +361,38 @@ interface FavoriteSeedInfo {
   artistName?: string;
 }
 
-/** 取最近收藏的若干首并补全歌名/歌手信息（本地收藏只存了 ID） */
+/** 取全部收藏歌曲并分批补全歌名/歌手信息（本地收藏只存了 ID） */
 const loadFavoriteSeedInfos = async (ids: number[]): Promise<FavoriteSeedInfo[]> => {
   if (ids.length === 0) return [];
-  const picked = ids.slice(-MAX_FAVORITE_SEEDS);
-  try {
-    const { data } = await getMusicDetail(picked);
-    const songs = data?.songs || [];
-    const infos: FavoriteSeedInfo[] = [];
-    songs.forEach((song: any) => {
-      const id = Number(song?.id);
-      if (!Number.isFinite(id) || id <= 0) return;
-      const artist = song?.ar?.[0] || song?.artists?.[0];
-      const artistId = Number(artist?.id);
-      infos.push({
-        id,
-        name: song?.name || '',
-        artistId: Number.isFinite(artistId) && artistId > 0 ? artistId : undefined,
-        artistName: artist?.name
-      });
-    });
-    return infos;
-  } catch {
-    return [];
+  const chunks: number[][] = [];
+  for (let i = 0; i < ids.length; i += FAVORITE_DETAIL_CHUNK) {
+    chunks.push(ids.slice(i, i + FAVORITE_DETAIL_CHUNK));
   }
+  const infos: FavoriteSeedInfo[] = [];
+  const seen = new Set<number>();
+  await Promise.all(
+    chunks.map(async (chunk) => {
+      try {
+        const { data } = await getMusicDetail(chunk);
+        (data?.songs || []).forEach((song: any) => {
+          const id = Number(song?.id);
+          if (!Number.isFinite(id) || id <= 0 || seen.has(id)) return;
+          seen.add(id);
+          const artist = song?.ar?.[0] || song?.artists?.[0];
+          const artistId = Number(artist?.id);
+          infos.push({
+            id,
+            name: song?.name || '',
+            artistId: Number.isFinite(artistId) && artistId > 0 ? artistId : undefined,
+            artistName: artist?.name
+          });
+        });
+      } catch {
+        // 单批失败不影响其余收藏
+      }
+    })
+  );
+  return infos;
 };
 
 interface Seed {
@@ -403,8 +406,8 @@ interface Seed {
 
 /**
  * 组装种子：
- * - 收藏歌曲与最近播放历史按设置占比分配权重（默认收藏 7 : 历史 3）；
- * - 猜你喜欢里点过“喜欢”的推荐歌曲作为额外种子补充方向。
+ * - 猜你喜欢里点过“喜欢”的歌曲、收藏歌曲、最近播放历史按设置占比分配权重（默认 5 : 3 : 2）；
+ * - 某类没有种子时自动把权重让给其余类别（喜欢 > 收藏 > 播放历史）。
  */
 const getSeeds = async (now: number): Promise<Seed[]> => {
   const seeds = new Map<string, Seed>();
@@ -429,28 +432,47 @@ const getSeeds = async (now: number): Promise<Seed[]> => {
 
   const historyItems = getSeedHistory();
   const favoriteInfos = await loadFavoriteSeedInfos(getFavoriteIds());
-  const { favorite: favoriteBase, history: historyBase } = allocateSeedWeights(
+  const likedEntries = Object.values(entries).filter(
+    (entry) => entry.verdict === 'like' && Number(entry.id) > 0
+  );
+  const {
+    liked: likedBase,
+    favorite: favoriteBase,
+    history: historyBase
+  } = allocateSeedWeights(
+    likedEntries.length,
     favoriteInfos.length,
     historyItems.length,
+    Number(settingsStore.setData?.guessLikedWeight),
     Number(settingsStore.setData?.guessFavoriteWeight),
     Number(settingsStore.setData?.guessHistoryWeight)
   );
 
-  // 1. 收藏歌曲
+  // 1. 喜欢过的歌曲（全部计入，老喜欢也作数）
+  likedEntries.forEach((entry) => {
+    addOrBoost({
+      id: Number(entry.id),
+      name: entry.name,
+      artistId: entry.artistIds?.[0],
+      artistName: entry.artist,
+      weight: likedBase,
+      source: 'feedback'
+    });
+  });
+
+  // 2. 收藏歌曲（全部计入，不只取最近几首）
   favoriteInfos.forEach((item) => {
-    const entry = entries[String(item.id)];
-    const factor = entry ? seedWeightForVerdict(entry.verdict, entry.at, now) : 1;
     addOrBoost({
       id: item.id,
       name: item.name,
       artistId: item.artistId,
       artistName: item.artistName,
-      weight: favoriteBase * factor,
+      weight: favoriteBase,
       source: 'favorite'
     });
   });
 
-  // 2. 最近播放历史
+  // 3. 最近播放历史
   historyItems.forEach((item) => {
     const id = Number(item.id);
     const entry = entries[String(id)];
@@ -465,26 +487,6 @@ const getSeeds = async (now: number): Promise<Seed[]> => {
       source: 'history'
     });
   });
-
-  // 3. 喜欢过的推荐歌曲也作为种子，带动推荐方向
-  const extraBase = historyBase > 0 ? historyBase : favoriteBase > 0 ? favoriteBase : 1;
-  Object.values(entries)
-    .filter((entry) => entry.verdict === 'like')
-    .sort((a, b) => b.at - a.at)
-    .slice(0, MAX_EXTRA_LIKED_SEEDS)
-    .forEach((entry) => {
-      const id = Number(entry.id);
-      if (!Number.isFinite(id) || id <= 0) return;
-      if (seeds.has(String(id))) return;
-      addOrBoost({
-        id,
-        name: entry.name,
-        artistId: entry.artistIds?.[0],
-        artistName: entry.artist,
-        weight: extraBase * seedWeightForVerdict('like', entry.at, now),
-        source: 'feedback'
-      });
-    });
 
   return Array.from(seeds.values()).filter((seed) => Number.isFinite(seed.id) && seed.id > 0);
 };
@@ -621,12 +623,13 @@ const generate = async () => {
         (async () => {
           try {
             const { data } = await getSimilarSongs(seed.id, SIMILAR_LIMIT);
-            const reason = t(
+            const reasonKey =
               seed.source === 'favorite'
                 ? 'comp.guessYouLike.reasonFavorite'
-                : 'comp.guessYouLike.reasonSimilar',
-              { name: seed.name }
-            );
+                : seed.source === 'feedback'
+                  ? 'comp.guessYouLike.reasonLiked'
+                  : 'comp.guessYouLike.reasonSimilar';
+            const reason = t(reasonKey, { name: seed.name });
             (data?.songs || []).forEach((song: any) => addCandidate(song, seed.weight, reason));
           } catch {
             // 单首失败不影响整体推荐
@@ -645,12 +648,13 @@ const generate = async () => {
           (async () => {
             try {
               const { data } = await getArtistTopSongs(seed.artistId as number | string);
-              const reason = t(
+              const reasonKey =
                 seed.source === 'favorite'
                   ? 'comp.guessYouLike.reasonFavoriteArtist'
-                  : 'comp.guessYouLike.reasonArtist',
-                { name: seed.artistName || '' }
-              );
+                  : seed.source === 'feedback'
+                    ? 'comp.guessYouLike.reasonLikedArtist'
+                    : 'comp.guessYouLike.reasonArtist';
+              const reason = t(reasonKey, { name: seed.artistName || '' });
               (data?.songs || [])
                 .slice(0, 20)
                 .forEach((song: any) => addCandidate(song, seed.weight * 0.5, reason));
@@ -897,8 +901,8 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   width: 100%;
-  max-width: 320px;
-  padding: 14px 20px 16px;
+  max-width: 400px;
+  padding: 16px 20px 16px;
   border-radius: 24px;
   border: 1px solid #f3f4f6;
   background: #fff;
@@ -910,7 +914,7 @@ onMounted(() => {
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
 }
 .guess-cover {
-  width: min(100%, clamp(140px, 24vh, 260px));
+  width: min(100%, clamp(150px, calc(100vh - 510px), 360px));
   margin: 0 auto;
   aspect-ratio: 1 / 1;
   overflow: hidden;

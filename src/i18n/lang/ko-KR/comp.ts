@@ -2,7 +2,7 @@ export default {
   more: '더 보기',
   guessYouLike: {
     title: '추천',
-    desc: '즐겨찾기와 로컬 재생 기록으로 생성됩니다(로그인 불필요)',
+    desc: '좋아한 곡, 즐겨찾기, 로컬 재생 기록으로 생성됩니다(로그인 불필요)',
     refresh: '새로고침',
     emptyTitle: '즐겨찾기나 재생 기록이 아직 부족합니다',
     emptyDesc: '먼저 몇 곡 즐겨찾기하거나 들어본 뒤 다시 확인해 주세요',
@@ -19,8 +19,10 @@ export default {
     nextOne: '다음 곡',
     reasonSimilar: '‘{name}’을(를) 들어서',
     reasonFavorite: '‘{name}’을(를) 즐겨찾기해서',
+    reasonLiked: '‘{name}’을(를) 좋아해서',
     reasonArtist: '자주 듣는 아티스트 {name}의 곡',
     reasonFavoriteArtist: '즐겨찾기한 곡의 아티스트 {name}',
+    reasonLikedArtist: '좋아한 곡의 아티스트 {name}',
     deckDone: '이번 배치는 모두 봤습니다',
     deckDoneDesc: '평가가 기록되었습니다. 새로고침해서 계속 보세요'
   },

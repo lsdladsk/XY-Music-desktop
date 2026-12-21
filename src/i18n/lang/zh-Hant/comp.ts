@@ -2,7 +2,7 @@ export default {
   more: '更多',
   guessYouLike: {
     title: '猜你喜歡',
-    desc: '根據你的收藏和播放歷史生成，無需登入',
+    desc: '根據你的喜歡、收藏和播放歷史生成，無需登入',
     refresh: '換一批',
     emptyTitle: '還沒有足夠的收藏或播放記錄',
     emptyDesc: '先去收藏或聽幾首歌，再回來看看吧',
@@ -19,8 +19,10 @@ export default {
     nextOne: '換一個',
     reasonSimilar: '因為你聽過《{name}》',
     reasonFavorite: '因為你收藏了《{name}》',
+    reasonLiked: '因為你喜歡了《{name}》',
     reasonArtist: '來自你常聽的歌手 {name}',
     reasonFavoriteArtist: '來自你收藏歌曲的歌手 {name}',
+    reasonLikedArtist: '來自你喜歡的歌手 {name}',
     deckDone: '這一批看完啦',
     deckDoneDesc: '喜歡 / 不喜歡已記錄，換一批繼續看看'
   },

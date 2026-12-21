@@ -71,6 +71,19 @@ export const useSettingsStore = defineStore('settings', () => {
     // 合并默认设置和保存的设置
     const mergedSettings = mergeWith({}, setDataDefault, savedSettings, customizer);
 
+    // 猜你喜欢占比由「收藏 7 : 历史 3」升级为「喜欢 5 : 收藏 3 : 历史 2」：
+    // 旧版本未保存过自定义比例时，重置为新默认值。
+    const saved = savedSettings || {};
+    if (
+      saved.guessLikedWeight === undefined &&
+      Number(saved.guessFavoriteWeight) === 7 &&
+      Number(saved.guessHistoryWeight) === 3
+    ) {
+      mergedSettings.guessLikedWeight = setDataDefault.guessLikedWeight;
+      mergedSettings.guessFavoriteWeight = setDataDefault.guessFavoriteWeight;
+      mergedSettings.guessHistoryWeight = setDataDefault.guessHistoryWeight;
+    }
+
     // 更新设置并返回
     setSetData(mergedSettings);
     return mergedSettings;

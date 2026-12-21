@@ -2,7 +2,7 @@ export default {
   more: 'More',
   guessYouLike: {
     title: 'For You',
-    desc: 'Generated from your favorites and local listening history — no login needed',
+    desc: 'Generated from your likes, favorites and local listening history — no login needed',
     refresh: 'Refresh',
     emptyTitle: 'Not enough favorites or listening history yet',
     emptyDesc: 'Favorite or listen to a few songs first, then come back',
@@ -19,8 +19,10 @@ export default {
     nextOne: 'Skip',
     reasonSimilar: 'Because you listened to "{name}"',
     reasonFavorite: 'Because you favorited "{name}"',
+    reasonLiked: 'Because you liked "{name}"',
     reasonArtist: 'From {name}, an artist you often listen to',
     reasonFavoriteArtist: 'From {name}, an artist in your favorites',
+    reasonLikedArtist: 'From {name}, an artist you liked',
     deckDone: "That's the whole batch",
     deckDoneDesc: 'Your ratings are saved — refresh for a new batch'
   },
