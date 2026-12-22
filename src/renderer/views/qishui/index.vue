@@ -86,7 +86,9 @@
             class="flex flex-wrap items-center justify-between gap-3 mb-3"
           >
             <div class="text-sm text-neutral-500 dark:text-neutral-400">
-              「{{ submittedKeyword }}」共 {{ tracks.length }} 首
+              「{{ submittedKeyword }}」已加载 {{ tracks.length }} 首
+              <span v-if="hasMore" class="text-neutral-400">· 还有更多</span>
+              <span v-else-if="tracks.length" class="text-neutral-400">· 已全部加载</span>
               <span v-if="checkedCount" class="text-neutral-400">
                 · 已检测 {{ checkedCount }} 首（完整 {{ fullCount }} / 试听 {{ previewCount }}）
               </span>
@@ -203,6 +205,14 @@
               </div>
             </div>
 
+            <div v-if="hasMore" class="qs-more">
+              <button class="qs-more-btn" :disabled="loadingMore" @click="loadMore()">
+                <n-spin v-if="loadingMore" :size="14" />
+                <i v-else class="ri-arrow-down-s-line" />
+                <span>{{ loadingMore ? '加载中' : '加载更多' }}</span>
+              </button>
+            </div>
+
             <p class="qs-footnote">
               搜索来自汽水音乐匿名接口；标记「试听」的 VIP
               曲目只有试听片段。本页只做搜索与播放，不提供下载、收藏写入与歌词。
@@ -251,6 +261,9 @@ const errorMsg = ref('');
 const tracks = ref<QishuiRow[]>([]);
 const loadingId = ref('');
 const playingAllLoading = ref(false);
+const hasMore = ref(false);
+const nextCursor = ref('');
+const loadingMore = ref(false);
 
 // 竞态守卫：只接受最后一次搜索的结果
 let searchSeq = 0;
@@ -334,6 +347,9 @@ const handleSearch = async (input?: string) => {
   loading.value = true;
   errorMsg.value = '';
   tracks.value = [];
+  hasMore.value = false;
+  nextCursor.value = '';
+  loadingMore.value = false;
   try {
     const res = await searchQishui(value, 20, 0);
     if (seq !== searchSeq) return;
@@ -342,12 +358,46 @@ const handleSearch = async (input?: string) => {
       return;
     }
     tracks.value = res.items.map((item) => ({ ...item }));
+    hasMore.value = res.hasMore;
+    nextCursor.value = res.nextCursor || String(res.items.length);
     if (tracks.value.length) prefetchAudio(tracks.value);
   } catch (error) {
     console.error('[Qishui] search failed:', error);
     if (seq === searchSeq) errorMsg.value = '汽水搜索失败，请稍后重试';
   } finally {
     if (seq === searchSeq) loading.value = false;
+  }
+};
+
+/** 加载下一页：接口每页 20 条，用上一页返回的 next_cursor 作为下一页 cursor */
+const loadMore = async () => {
+  if (loadingMore.value || loading.value || !hasMore.value) return;
+  const seq = searchSeq;
+  loadingMore.value = true;
+  try {
+    const res = await searchQishui(
+      submittedKeyword.value,
+      20,
+      Number(nextCursor.value) || tracks.value.length
+    );
+    if (seq !== searchSeq) return;
+    if (!res.ok) {
+      message.warning(res.error || '加载更多失败，请稍后重试');
+      return;
+    }
+    const seen = new Set(tracks.value.map((item) => item.id));
+    const appended = res.items.filter((item) => !seen.has(item.id)).map((item) => ({ ...item }));
+    if (appended.length) {
+      tracks.value = [...tracks.value, ...appended];
+      prefetchAudio(appended);
+    }
+    hasMore.value = res.hasMore;
+    nextCursor.value = res.nextCursor || String(tracks.value.length);
+  } catch (error) {
+    console.error('[Qishui] load more failed:', error);
+    message.warning('加载更多失败，请稍后重试');
+  } finally {
+    if (seq === searchSeq) loadingMore.value = false;
   }
 };
 
@@ -361,6 +411,9 @@ const clearKeyword = () => {
   submittedKeyword.value = '';
   tracks.value = [];
   errorMsg.value = '';
+  hasMore.value = false;
+  nextCursor.value = '';
+  loadingMore.value = false;
   searchSeq++;
   loading.value = false;
 };
@@ -1022,6 +1075,46 @@ watch(
   border-color: #374151;
   background: transparent;
   color: #d1d5db;
+}
+
+.qs-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+.qs-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 26px;
+  border-radius: 9999px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    opacity 0.15s;
+}
+.qs-more-btn:hover:not(:disabled) {
+  border-color: #22c55e;
+  color: #16a34a;
+}
+.qs-more-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.dark .qs-more-btn {
+  border-color: #374151;
+  background: transparent;
+  color: #d1d5db;
+}
+.dark .qs-more-btn:hover:not(:disabled) {
+  border-color: #22c55e;
+  color: #4ade80;
 }
 
 .qs-footnote {

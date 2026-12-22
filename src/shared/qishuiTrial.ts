@@ -29,6 +29,8 @@ export interface QishuiTrialSearchResponse {
   ok: boolean;
   items: QishuiTrialTrack[];
   hasMore: boolean;
+  /** 下一页游标（接口返回的 next_cursor），无更多时为空 */
+  nextCursor?: string;
   error?: string;
 }
 

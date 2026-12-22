@@ -269,7 +269,12 @@ export const searchQishuiTracks = async (
       .map((entry: any) => mapTrack(entry?.entity?.track))
       .filter((track: QishuiTrialTrack | null): track is QishuiTrialTrack => Boolean(track));
 
-    return { ok: true, items, hasMore: Boolean(group?.has_more) };
+    return {
+      ok: true,
+      items,
+      hasMore: Boolean(group?.has_more),
+      nextCursor: group?.has_more ? String(group?.next_cursor ?? '') : ''
+    };
   } catch (error) {
     console.error('[QishuiTrial] search failed:', (error as Error)?.message);
     return { ok: false, items: [], hasMore: false, error: '汽水搜索请求失败，请稍后重试' };
