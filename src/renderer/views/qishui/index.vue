@@ -3,7 +3,7 @@
     <n-scrollbar class="h-full">
       <div class="qishui-content pb-32">
         <!-- Header -->
-        <section class="page-padding-x pt-8 pb-5">
+        <section class="page-padding-x pt-1 pb-5">
           <h1
             ref="titleElRef"
             class="text-3xl md:text-4xl font-bold tracking-tight text-neutral-900 dark:text-white mb-1"

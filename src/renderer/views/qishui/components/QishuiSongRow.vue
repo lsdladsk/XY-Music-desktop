@@ -41,28 +41,37 @@
 
     <div class="qs-duration">{{ formatDuration(row.durationMs) }}</div>
 
-    <!-- 操作胶囊：喜欢 / 下一首播放 / 播放暂停（与网易云列表行 StandardSongItem 同款） -->
-    <div class="qs-operating" @click.stop>
-      <button
-        class="qs-op-like"
-        :class="{ 'qs-op-like--on': favorite }"
-        :title="favorite ? '取消喜欢' : '喜欢'"
-        @click="emit('toggle-favorite')"
+    <!-- 操作胶囊：直接沿用网易云 StandardSongItem #operating 的 DOM 结构与样式参数 -->
+    <div
+      class="song-item-operating flex items-center rounded-full ml-4 border dark:border-gray-700 border-gray-200 bg-light dark:bg-black"
+      @click.stop
+    >
+      <div class="song-item-operating-like mr-2 cursor-pointer ml-4 transition-all">
+        <i
+          class="iconfont icon-likefill text-xl transition text-gray-500 dark:text-gray-400 hover:text-red-500"
+          :class="{ 'like-active': favorite }"
+          :title="favorite ? '取消喜欢' : '喜欢'"
+          @click="emit('toggle-favorite')"
+        />
+      </div>
+      <div
+        class="song-item-operating-next mr-2 cursor-pointer transition-all"
+        title="下一首播放"
+        @click="emit('play-next')"
       >
-        <i class="iconfont icon-likefill" />
-      </button>
-      <button class="qs-op-next" title="下一首播放" @click="emit('play-next')">
-        <i class="iconfont ri-skip-forward-fill" />
-      </button>
-      <button
-        class="qs-op-play"
-        :class="{ 'qs-op-play--on': playing }"
+        <i
+          class="iconfont ri-skip-forward-fill text-xl transition text-gray-500 dark:text-gray-400 hover:text-green-500"
+        />
+      </div>
+      <div
+        class="song-item-operating-play cursor-pointer rounded-full w-10 h-10 flex justify-center items-center transition border dark:border-gray-700 border-gray-200 text-gray-900 dark:text-white bg-gray-300 dark:bg-gray-800"
+        :class="{ 'qs-play-on': playing }"
         :title="playing ? '暂停' : '播放'"
         @click="emit('play')"
       >
         <n-spin v-if="loading" :size="16" />
-        <i v-else class="iconfont" :class="playing ? 'icon-stop' : 'icon-playfill'" />
-      </button>
+        <i v-else class="iconfont text-xl" :class="playing ? 'icon-stop' : 'icon-playfill'" />
+      </div>
     </div>
 
     <!-- 右键菜单：只列汽水接口能支持的动作 -->
@@ -374,109 +383,70 @@ const onMenuSelect = (key: string | number) => {
   flex-shrink: 0;
 }
 
-/* ── 操作胶囊（与网易云列表行 StandardSongItem 同款：白底灰边胶囊 + 实心喜欢/下一首 + 灰圆播放键） ── */
-.qs-operating {
-  display: flex;
-  align-items: center;
+/* ── 操作胶囊：数值逐条对照 StandardSongItem.vue 的 #operating 样式（同一套 iconfont、20px 图标、w-10 h-10 圆键、ml-4/mr-2 间距） ── */
+.song-item-operating {
   flex-shrink: 0;
-  margin-left: 16px;
-  border-radius: 9999px;
-  border: 1px solid #e5e7eb;
+  border-color: #e5e7eb;
   background: #fff;
 }
-.dark .qs-operating {
+.dark .song-item-operating {
   border-color: #374151;
   background: #000;
 }
-
-.qs-operating button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  padding: 0;
-}
-
-.qs-op-like {
-  margin: 0 8px 0 16px;
+.song-item-operating .iconfont {
   font-size: 20px;
   line-height: 1;
+}
+.song-item-operating .icon-likefill {
+  font-size: 20px;
   color: #6b7280;
-  transition:
-    color 0.15s,
-    transform 0.1s;
+  transition: color 0.15s;
 }
-.qs-op-like:hover {
+.song-item-operating .icon-likefill:hover {
   color: #ef4444;
 }
-.qs-op-like:active {
-  transform: scale(0.88);
-}
-.qs-op-like--on {
-  color: #ef4444;
-}
-.dark .qs-op-like {
+.dark .song-item-operating .icon-likefill {
   color: #9ca3af;
 }
-.dark .qs-op-like:hover,
-.dark .qs-op-like--on {
-  color: #f87171;
+.dark .song-item-operating .icon-likefill:hover {
+  color: #ef4444;
 }
-
-.qs-op-next {
-  margin-right: 8px;
-  font-size: 20px;
-  line-height: 1;
+.song-item-operating .like-active,
+.dark .song-item-operating .like-active {
+  color: #ef4444;
+}
+.song-item-operating-next .iconfont {
   color: #6b7280;
-  transition:
-    color 0.15s,
-    transform 0.1s;
+  transition: color 0.15s;
 }
-.qs-op-next:hover {
+.song-item-operating-next .iconfont:hover {
   color: #22c55e;
 }
-.qs-op-next:active {
-  transform: scale(0.88);
-}
-.dark .qs-op-next {
+.dark .song-item-operating-next .iconfont {
   color: #9ca3af;
 }
-.dark .qs-op-next:hover {
-  color: #4ade80;
+.dark .song-item-operating-next .iconfont:hover {
+  color: #22c55e;
 }
-
-.qs-op-play,
-.qs-operating .qs-op-play {
-  width: 40px;
-  height: 40px;
-  border-radius: 9999px;
-  font-size: 18px;
-  line-height: 1;
-  color: #111827;
+.song-item-operating-play {
+  border-color: #e5e7eb;
   background: #d1d5db;
-  border: 1px solid #e5e7eb;
+  color: #111827;
   transition:
     background 0.15s,
     color 0.15s,
-    border-color 0.15s,
-    transform 0.1s;
+    border-color 0.15s;
 }
-.dark .qs-operating .qs-op-play {
-  color: #f3f4f6;
-  background: #1f2937;
+.dark .song-item-operating-play {
   border-color: #374151;
+  background: #1f2937;
+  color: #fff;
 }
-.qs-operating .qs-op-play:hover,
-.qs-operating .qs-op-play--on,
-.qs-operating .qs-op-play--on:hover {
+.song-item-operating-play:hover,
+.song-item-operating-play.qs-play-on {
   background: #22c55e;
   border-color: #22c55e;
   color: #fff;
-}
-.qs-operating .qs-op-play:active {
-  transform: scale(0.92);
 }
 
 /* ── Playing bars ───────────────────────────────────── */
@@ -522,10 +492,10 @@ const onMenuSelect = (key: string | number) => {
     gap: 10px;
     padding: 10px 12px;
   }
-  .qs-operating {
+  .song-item-operating {
     margin-left: 0;
   }
-  .qs-op-like {
+  .song-item-operating-like {
     margin-left: 10px;
   }
 }
