@@ -173,6 +173,8 @@ export default {
     hotArtistsDesc: '지금 가장 인기 있는 아티스트',
     fmTrash: '싫어요',
     fmNext: '다음',
+    qishuiEntry: 'Qishui 음악',
+    qishuiEntryDesc: 'Qishui 음악을 검색하고 바로 재생하세요',
     quickNav: {
       myFavorite: '내 즐겨찾기',
       playHistory: '재생 기록',

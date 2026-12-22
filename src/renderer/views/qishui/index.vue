@@ -4,18 +4,11 @@
       <div class="qishui-content pb-32">
         <!-- Header -->
         <section class="page-padding-x pt-8 pb-5">
-          <div class="flex items-center gap-2 mb-2">
-            <span class="exp-badge"><i class="ri-flask-line" /> 实验功能</span>
-            <span class="source-badge"><i class="ri-music-2-fill" /> 汽水音乐</span>
-          </div>
           <h1
             class="text-3xl md:text-4xl font-bold tracking-tight text-neutral-900 dark:text-white mb-1"
           >
             汽水搜索
           </h1>
-          <p class="text-neutral-500 dark:text-neutral-400">
-            在网易云之外多搜一个曲库，点播放走现有播放器；VIP 原唱只提供试听片段，会如实标出来。
-          </p>
 
           <!-- Search box -->
           <div class="qs-search mt-6">
@@ -93,11 +86,23 @@
                 · 已检测 {{ checkedCount }} 首（完整 {{ fullCount }} / 试听 {{ previewCount }}）
               </span>
             </div>
-            <button class="play-all-btn" :disabled="playingAllLoading" @click="handlePlayAll">
-              <n-spin v-if="playingAllLoading" :size="14" />
-              <i v-else class="ri-play-circle-line text-lg" />
-              <span>{{ playingAllLoading ? '准备播放列表' : '播放全部' }}</span>
-            </button>
+            <div class="flex items-center gap-2">
+              <button
+                v-if="resultFavoriteCount > 0"
+                class="fav-filter-btn"
+                :class="{ 'fav-filter-btn--on': onlyFavorites }"
+                :title="onlyFavorites ? '显示全部结果' : '只看已喜欢的曲目'"
+                @click="onlyFavorites = !onlyFavorites"
+              >
+                <i :class="onlyFavorites ? 'ri-heart-fill' : 'ri-heart-3-line'" />
+                <span>只看喜欢 {{ resultFavoriteCount }}</span>
+              </button>
+              <button class="play-all-btn" :disabled="playingAllLoading" @click="handlePlayAll">
+                <n-spin v-if="playingAllLoading" :size="14" />
+                <i v-else class="ri-play-circle-line text-lg" />
+                <span>{{ playingAllLoading ? '准备播放列表' : '播放全部' }}</span>
+              </button>
+            </div>
           </div>
 
           <!-- Loading skeleton -->
@@ -134,75 +139,20 @@
           <!-- Result list -->
           <template v-else-if="tracks.length">
             <div class="qs-list">
-              <div
-                v-for="(row, index) in tracks"
+              <qishui-song-row
+                v-for="(row, index) in visibleTracks"
                 :key="row.id"
-                class="qs-row group"
-                :class="{
-                  'qs-row--active': isCurrentSong(row),
-                  'qs-row--playing': isCurrentSong(row) && playerStore.isPlay
-                }"
-                @click="handlePlay(row)"
-              >
-                <div class="qs-index">
-                  <span v-if="isCurrentSong(row) && playerStore.isPlay" class="qs-bars">
-                    <i /><i /><i />
-                  </span>
-                  <template v-else>{{ pad(index + 1) }}</template>
-                </div>
-
-                <div class="qs-cover">
-                  <img
-                    v-if="row.coverUrl"
-                    :src="row.coverUrl"
-                    :alt="row.name"
-                    loading="lazy"
-                    @error="onCoverError($event)"
-                  />
-                  <i v-else class="ri-music-2-fill text-neutral-400" />
-                </div>
-
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="qs-title">{{ row.name }}</span>
-                    <span
-                      v-if="row.audio?.ok && row.audio.isPreview"
-                      class="qs-badge qs-badge--preview"
-                    >
-                      <i class="ri-headphone-line" />
-                      试听 {{ formatDuration(row.audio.previewDurationMs || 0) }}
-                    </span>
-                    <span v-else-if="row.audio?.ok" class="qs-badge qs-badge--full">
-                      <i class="ri-check-line" />
-                      完整
-                    </span>
-                    <span v-else-if="row.audio && !row.audio.ok" class="qs-badge qs-badge--error">
-                      不可播
-                    </span>
-                  </div>
-                  <div class="qs-artist">{{ artistText(row) }}</div>
-                </div>
-
-                <div class="qs-duration">{{ formatDuration(row.durationMs) }}</div>
-
-                <button
-                  class="qs-play-btn"
-                  :class="{
-                    'qs-play-btn--on': isCurrentSong(row) && playerStore.isPlay,
-                    'qs-play-btn--current': isCurrentSong(row) && !playerStore.isPlay
-                  }"
-                  :title="isCurrentSong(row) && playerStore.isPlay ? '暂停' : '播放'"
-                  @click.stop="handlePlay(row)"
-                >
-                  <n-spin v-if="loadingId === row.id" :size="14" />
-                  <i
-                    v-else
-                    :class="
-                      isCurrentSong(row) && playerStore.isPlay ? 'ri-pause-fill' : 'ri-play-fill'
-                    "
-                  />
-                </button>
-              </div>
+                :row="row"
+                :index="index"
+                :active="isCurrentSong(row)"
+                :playing="isCurrentSong(row) && playerStore.isPlay"
+                :loading="loadingId === row.id"
+                :favorite="qishuiFavorites.isFavorite(row.id)"
+                @play="handlePlay(row)"
+                @play-next="handlePlayNext(row)"
+                @toggle-favorite="handleToggleFavorite(row)"
+                @download="handleDownload(row)"
+              />
             </div>
 
             <div v-if="hasMore" class="qs-more">
@@ -214,8 +164,8 @@
             </div>
 
             <p class="qs-footnote">
-              搜索来自汽水音乐匿名接口；标记「试听」的 VIP
-              曲目只有试听片段。本页只做搜索与播放，不提供下载、收藏写入与歌词。
+              搜索与音频来自汽水音乐公开接口；标记「试听」的 VIP
+              曲目只提供试听片段。喜欢仅保存在本机，不会写入网易云账号；下载走现有下载队列。
             </p>
           </template>
         </section>
@@ -230,27 +180,28 @@ import { createDiscreteApi } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
-import { buildQishuiSong, fetchQishuiAudio, searchQishui } from '@/api/qishui';
+import { buildQishuiSong, fetchQishuiAudio, type QishuiRow, searchQishui } from '@/api/qishui';
 import PlayBottom from '@/components/common/PlayBottom.vue';
+import { useDownload } from '@/hooks/useDownload';
 import { usePlayerStore } from '@/store/modules/player';
 import { usePlaylistStore } from '@/store/modules/playlist';
+import { useQishuiFavoritesStore } from '@/store/modules/qishuiFavorites';
 import { secondToMinute } from '@/utils';
 
-import type { QishuiTrialAudioResponse, QishuiTrialTrack } from '../../../shared/qishuiTrial';
+import type { QishuiTrialAudioResponse } from '../../../shared/qishuiTrial';
+import QishuiSongRow from './components/QishuiSongRow.vue';
 
 defineOptions({
   name: 'Qishui'
 });
-
-interface QishuiRow extends QishuiTrialTrack {
-  audio?: QishuiTrialAudioResponse;
-}
 
 const { message } = createDiscreteApi(['message']);
 
 const route = useRoute();
 const playerStore = usePlayerStore();
 const playlistStore = usePlaylistStore();
+const qishuiFavorites = useQishuiFavoritesStore();
+const { downloadMusic } = useDownload();
 
 const quickWords = ['晴天', '陈粒', '毛不易', '起风了'];
 
@@ -264,14 +215,12 @@ const playingAllLoading = ref(false);
 const hasMore = ref(false);
 const nextCursor = ref('');
 const loadingMore = ref(false);
+const onlyFavorites = ref(false);
 
 // 竞态守卫：只接受最后一次搜索的结果
 let searchSeq = 0;
 
-const pad = (n: number) => String(n).padStart(2, '0');
 const formatDuration = (ms: number) => secondToMinute(Math.max(0, Math.round((ms || 0) / 1000)));
-const artistText = (row: QishuiTrialTrack) =>
-  row.artists.map((artist) => artist.name).join(' / ') || '未知歌手';
 
 const currentQishuiId = computed(() => {
   const current = playerStore.currentSong;
@@ -286,6 +235,15 @@ const fullCount = computed(
 const previewCount = computed(
   () => tracks.value.filter((row) => row.audio?.ok && row.audio.isPreview).length
 );
+
+// 「只看喜欢」：只筛选当前结果里已喜欢的曲目；若都取消了则自动回退到全部
+const resultFavoriteCount = computed(
+  () => tracks.value.filter((row) => qishuiFavorites.isFavorite(row.id)).length
+);
+const visibleTracks = computed(() => {
+  if (!onlyFavorites.value || resultFavoriteCount.value === 0) return tracks.value;
+  return tracks.value.filter((row) => qishuiFavorites.isFavorite(row.id));
+});
 
 // ==================== 音频地址解析（按曲目缓存，去重） ====================
 
@@ -350,6 +308,7 @@ const handleSearch = async (input?: string) => {
   hasMore.value = false;
   nextCursor.value = '';
   loadingMore.value = false;
+  onlyFavorites.value = false;
   try {
     const res = await searchQishui(value, 20, 0);
     if (seq !== searchSeq) return;
@@ -414,6 +373,7 @@ const clearKeyword = () => {
   hasMore.value = false;
   nextCursor.value = '';
   loadingMore.value = false;
+  onlyFavorites.value = false;
   searchSeq++;
   loading.value = false;
 };
@@ -477,9 +437,43 @@ const handlePlayAll = async () => {
   }
 };
 
-const onCoverError = (event: Event) => {
-  const target = event.target as HTMLImageElement;
-  target.style.visibility = 'hidden';
+/** 下一首播放：先把曲目转成带可用直链的 SongResult，再插入播放队列 */
+const handlePlayNext = async (row: QishuiRow) => {
+  try {
+    const audio = await ensureAudio(row.id);
+    if (!audio.ok || !audio.url) {
+      message.warning(audio.error || '该曲目暂时无法播放');
+      return;
+    }
+    const latestRow = tracks.value.find((item) => item.id === row.id) ?? row;
+    playerStore.addToNextPlay(buildQishuiSong(latestRow, audio));
+    message.success(`已将《${row.name}》添加到下一首播放`);
+  } catch (error) {
+    console.error('[Qishui] play next failed:', error);
+    message.error('添加下一首播放失败，请稍后重试');
+  }
+};
+
+/** 喜欢：只保存在本机（不写入网易云收藏） */
+const handleToggleFavorite = (row: QishuiRow) => {
+  const liked = qishuiFavorites.toggle(row);
+  message.success(liked ? `已喜欢《${row.name}》` : `已取消喜欢《${row.name}》`);
+};
+
+/** 下载：复用现有下载队列；主进程会把 qishui-media:// 还原成上游直链 */
+const handleDownload = async (row: QishuiRow) => {
+  try {
+    const audio = await ensureAudio(row.id);
+    if (!audio.ok || !audio.url) {
+      message.warning(audio.error || '该曲目暂时无法下载');
+      return;
+    }
+    const latestRow = tracks.value.find((item) => item.id === row.id) ?? row;
+    await downloadMusic(buildQishuiSong(latestRow, audio));
+  } catch (error) {
+    console.error('[Qishui] download failed:', error);
+    message.error('下载失败，请稍后重试');
+  }
 };
 
 onMounted(() => {
@@ -511,35 +505,6 @@ watch(
 .qishui-content {
   max-width: 1080px;
   margin: 0 auto;
-}
-
-/* ── Badges ─────────────────────────────────────────── */
-.exp-badge,
-.source-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 9px;
-  border-radius: 9999px;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.6;
-}
-.exp-badge {
-  background: #fef3c7;
-  color: #b45309;
-}
-.dark .exp-badge {
-  background: rgba(245, 158, 11, 0.14);
-  color: #fbbf24;
-}
-.source-badge {
-  background: #dcfce7;
-  color: #15803d;
-}
-.dark .source-badge {
-  background: rgba(34, 197, 94, 0.14);
-  color: #4ade80;
 }
 
 /* ── Search box ─────────────────────────────────────── */
@@ -787,57 +752,21 @@ watch(
   border-color: #1f2937;
   background: #0a0a0a;
 }
-.qs-row {
+
+/* 加载骨架（真实列表行样式在 QishuiSongRow.vue） */
+.qs-row--skeleton {
   display: flex;
   align-items: center;
   gap: 14px;
   padding: 10px 16px;
-  cursor: pointer;
-  transition: background 0.15s;
-  animation: qs-fade-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
-.qs-row + .qs-row {
+.qs-row--skeleton + .qs-row--skeleton {
   border-top: 1px solid #f3f4f6;
 }
-.dark .qs-row + .qs-row {
+.dark .qs-row--skeleton + .qs-row--skeleton {
   border-top-color: #1f2937;
 }
-.qs-row:hover {
-  background: #f9fafb;
-}
-.dark .qs-row:hover {
-  background: rgba(255, 255, 255, 0.04);
-}
-.qs-row--active {
-  background: rgba(34, 197, 94, 0.06);
-}
-.qs-row--active:hover {
-  background: rgba(34, 197, 94, 0.09);
-}
-.dark .qs-row--active,
-.dark .qs-row--active:hover {
-  background: rgba(34, 197, 94, 0.09);
-}
-.qs-row--skeleton {
-  cursor: default;
-  animation: none;
-}
-.qs-row--skeleton:hover {
-  background: transparent;
-}
-
-@keyframes qs-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.qs-index {
+.qs-row--skeleton .qs-index {
   width: 24px;
   flex-shrink: 0;
   text-align: center;
@@ -846,198 +775,54 @@ watch(
   font-variant-numeric: tabular-nums;
   color: #9ca3af;
 }
-.qs-cover {
+.qs-row--skeleton .qs-cover {
   width: 46px;
   height: 46px;
   border-radius: 10px;
-  overflow: hidden;
   flex-shrink: 0;
-  background: #f3f4f6;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-}
-.dark .qs-cover {
-  background: #1f2937;
-}
-.qs-cover img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.qs-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: #111827;
-  white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
-}
-.dark .qs-title {
-  color: #f3f4f6;
-}
-.qs-row--active .qs-title {
-  color: #16a34a;
-}
-.dark .qs-row--active .qs-title {
-  color: #4ade80;
-}
-.qs-artist {
-  margin-top: 2px;
-  font-size: 12px;
-  color: #6b7280;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.dark .qs-artist {
-  color: #9ca3af;
 }
 
-/* ── Row badges ─────────────────────────────────────── */
-.qs-badge {
+/* 「只看喜欢」筛选按钮 */
+.fav-filter-btn {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 1px 7px;
-  border-radius: 9999px;
-  font-size: 10.5px;
-  font-weight: 600;
-  line-height: 1.7;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.qs-badge--preview {
-  background: #fef3c7;
-  color: #b45309;
-}
-.dark .qs-badge--preview {
-  background: rgba(245, 158, 11, 0.16);
-  color: #fbbf24;
-}
-.qs-badge--full {
-  background: #dcfce7;
-  color: #15803d;
-}
-.dark .qs-badge--full {
-  background: rgba(34, 197, 94, 0.16);
-  color: #4ade80;
-}
-.qs-badge--error {
-  background: #f3f4f6;
-  color: #9ca3af;
-}
-.dark .qs-badge--error {
-  background: #1f2937;
-  color: #9ca3af;
-}
-
-.qs-duration {
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: #9ca3af;
-  flex-shrink: 0;
-}
-@media (max-width: 640px) {
-  .qs-duration {
-    display: none;
-  }
-  .qs-row {
-    gap: 10px;
-    padding: 10px 12px;
-  }
-}
-
-.qs-play-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 9999px;
+  gap: 5px;
+  padding: 7px 14px;
   border: 1px solid #e5e7eb;
+  border-radius: 9999px;
   background: #fff;
-  color: #4b5563;
-  font-size: 16px;
+  color: #6b7280;
+  font-size: 12.5px;
+  font-weight: 600;
   cursor: pointer;
-  flex-shrink: 0;
   transition:
-    background 0.15s,
     border-color 0.15s,
     color 0.15s,
-    transform 0.1s;
+    background 0.15s;
 }
-.dark .qs-play-btn {
+.fav-filter-btn:hover {
+  border-color: #ef4444;
+  color: #ef4444;
+}
+.fav-filter-btn--on {
+  border-color: #ef4444;
+  background: #fef2f2;
+  color: #dc2626;
+}
+.dark .fav-filter-btn {
   border-color: #374151;
   background: transparent;
   color: #d1d5db;
 }
-.qs-row:hover .qs-play-btn {
-  border-color: #22c55e;
-  color: #16a34a;
+.dark .fav-filter-btn:hover {
+  border-color: #f87171;
+  color: #f87171;
 }
-.qs-play-btn:active {
-  transform: scale(0.92);
-}
-.qs-play-btn--current {
-  border-color: #22c55e;
-  color: #16a34a;
-}
-.dark .qs-play-btn--current {
-  border-color: #22c55e;
-  color: #4ade80;
-}
-.qs-play-btn--on {
-  border-color: transparent;
-  background: #22c55e;
-  color: #fff;
-}
-.qs-row:hover .qs-play-btn--on {
-  border-color: transparent;
-  background: #16a34a;
-  color: #fff;
-}
-.dark .qs-play-btn--on {
-  border-color: transparent;
-  background: #22c55e;
-  color: #fff;
-}
-
-/* ── Playing bars ───────────────────────────────────── */
-.qs-bars {
-  display: inline-flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 2px;
-  height: 12px;
-}
-.qs-bars i {
-  display: block;
-  width: 2px;
-  height: 4px;
-  border-radius: 1px;
-  background: #22c55e;
-  animation: qs-bounce 0.9s ease-in-out infinite;
-}
-.qs-bars i:nth-child(1) {
-  animation-delay: 0s;
-}
-.qs-bars i:nth-child(2) {
-  animation-delay: 0.18s;
-}
-.qs-bars i:nth-child(3) {
-  animation-delay: 0.36s;
-}
-@keyframes qs-bounce {
-  0%,
-  100% {
-    height: 4px;
-  }
-  50% {
-    height: 12px;
-  }
+.dark .fav-filter-btn--on {
+  border-color: #f87171;
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
 }
 
 /* ── States ─────────────────────────────────────────── */

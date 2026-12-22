@@ -174,6 +174,8 @@ export default {
     hotArtistsDesc: 'Most popular artists right now',
     fmTrash: 'Dislike',
     fmNext: 'Next',
+    qishuiEntry: 'Qishui Music',
+    qishuiEntryDesc: 'Search the Qishui catalog and play right away',
     quickNav: {
       myFavorite: 'My Favorites',
       playHistory: 'History',

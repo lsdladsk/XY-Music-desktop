@@ -437,6 +437,17 @@ const parseProxyUrl = (raw: string): string | null => {
   }
 };
 
+/**
+ * 供下载管理器使用：把 qishui-media:// 代理地址还原成可直连的上游地址与必要请求头。
+ * 主进程 axios 不带 Referer，CDN 不会拦截；补上网页 UA 与播放时保持一致。
+ */
+export const parseQishuiMediaUrl = (
+  raw: string
+): { url: string; headers: Record<string, string> } | null => {
+  const upstreamUrl = parseProxyUrl(raw);
+  return upstreamUrl ? { url: upstreamUrl, headers: { 'user-agent': WEB_UA } } : null;
+};
+
 const audioCache = new Map<
   string,
   { promise: Promise<QishuiTrialAudioResponse>; expiresAt: number }

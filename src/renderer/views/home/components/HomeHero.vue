@@ -199,53 +199,40 @@
           </div>
         </div>
 
-        <!-- ===== 未登录: 猜你喜欢入口 (Right Card) ===== -->
+        <!-- ===== 未登录: 汽水音乐入口 (Right Card) ===== -->
         <div
           v-else
           class="hero-card group cursor-pointer"
           :style="{ animationDelay: '0.22s' }"
-          @click="router.push('/guess')"
+          @click="router.push('/qishui')"
         >
           <div
-            class="guess-card relative overflow-hidden rounded-2xl shadow-sm transition-all duration-300 ease-out group-hover:shadow-xl"
+            class="qishui-card relative overflow-hidden rounded-2xl shadow-sm transition-all duration-300 ease-out group-hover:shadow-xl"
           >
-            <!-- 2x2 封面：来自最近播放过的歌曲，无历史时显示占位图标 -->
-            <div class="absolute inset-0 grid grid-cols-2 grid-rows-2">
-              <div v-for="i in 4" :key="`guess-${i}`" class="overflow-hidden bg-white/10">
-                <img
-                  v-if="guessCovers[i - 1]"
-                  :src="getImgUrl(guessCovers[i - 1], '256y256')"
-                  alt=""
-                  class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-                <div v-else class="flex h-full w-full items-center justify-center">
-                  <i class="ri-sparkling-2-line text-xl text-white/25" />
-                </div>
-              </div>
-            </div>
-            <!-- Overlay -->
+            <!-- 背景装饰 -->
+            <i class="qishui-card-deco ri-music-2-fill" />
             <div
-              class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/20 transition-colors group-hover:from-black/85"
+              class="absolute inset-0 bg-gradient-to-br from-black/10 via-transparent to-black/25"
             />
             <!-- Content -->
             <div class="relative flex h-full flex-col justify-between p-5 md:p-6">
               <span
-                class="inline-flex w-fit items-center gap-1 rounded-md bg-white/15 px-2 py-0.5 text-[11px] font-semibold text-white/80 backdrop-blur-sm"
+                class="inline-flex w-fit items-center gap-1 rounded-md bg-white/15 px-2 py-0.5 text-[11px] font-semibold text-white/85 backdrop-blur-sm"
               >
-                <i class="ri-sparkling-fill" />
-                {{ t('comp.guessYouLike.title') }}
+                <i class="ri-music-2-fill" />
+                {{ t('comp.homeHero.qishuiEntry') }}
               </span>
               <div class="flex items-end justify-between gap-4">
                 <div class="min-w-0">
                   <h3 class="text-lg font-bold text-white md:text-xl">
-                    {{ t('comp.guessYouLike.title') }}
+                    {{ t('comp.homeHero.qishuiEntry') }}
                   </h3>
                   <p class="mt-0.5 truncate text-sm text-white/70">
-                    {{ guessDesc }}
+                    {{ t('comp.homeHero.qishuiEntryDesc') }}
                   </p>
                 </div>
                 <div
-                  class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-white/25 text-white backdrop-blur-sm transition-all duration-300 hover:scale-110 hover:bg-white/40"
+                  class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-white/25 text-white backdrop-blur-sm transition-all duration-300 group-hover:scale-110 group-hover:bg-white/40"
                 >
                   <i class="ri-arrow-right-s-line text-xl" />
                 </div>
@@ -272,7 +259,6 @@ import {
   useRecommendStore,
   useUserStore
 } from '@/store';
-import { usePlayHistoryStore } from '@/store/modules/playHistory';
 import { getImgUrl } from '@/utils';
 import { getImageBackground } from '@/utils/linearColor';
 
@@ -282,7 +268,6 @@ const recommendStore = useRecommendStore();
 const intelligenceModeStore = useIntelligenceModeStore();
 const userStore = useUserStore();
 const playerCoreStore = usePlayerCoreStore();
-const playHistoryStore = usePlayHistoryStore();
 
 const loading = ref(false);
 
@@ -300,23 +285,6 @@ const fmCardBg = ref('linear-gradient(135deg, #e91e63 0%, #c2185b 100%)');
 const isLoggedIn = computed(() => !!userStore.user);
 const dayRecommendSongs = computed(() => recommendStore.dailyRecommendSongs);
 const dayRecommendCover = computed(() => dayRecommendSongs.value[0]?.al?.picUrl || '');
-
-// 猜你喜欢入口卡片：取最近播放过的歌曲封面拼 2x2 网格（纯本地数据，不额外请求）
-const guessCovers = computed<string[]>(() => {
-  const covers: string[] = [];
-  for (const item of playHistoryStore.musicHistory || []) {
-    if (item.isPodcast) continue;
-    const url = item.picUrl || item.al?.picUrl || '';
-    if (!url || url.startsWith('data:') || url.startsWith('local://')) continue;
-    if (covers.includes(url)) continue;
-    covers.push(url);
-    if (covers.length >= 4) break;
-  }
-  return covers;
-});
-const guessDesc = computed(() =>
-  guessCovers.value.length > 0 ? t('comp.guessYouLike.desc') : t('comp.guessYouLike.emptyDesc')
-);
 
 const fmCurrentCover = computed(
   () => fmCurrentSong.value?.album?.picUrl || fmCurrentSong.value?.al?.picUrl || ''
@@ -648,15 +616,29 @@ onActivated(() => {
 }
 .hero-grid > .hero-card > .daily-card,
 .hero-grid > .hero-card > .fm-card,
-.hero-grid > .hero-card > .guess-card {
+.hero-grid > .hero-card > .qishui-card {
   height: 100%;
   min-height: 140px;
   max-height: 180px;
 }
 
-/* 猜你喜欢入口卡片：无封面时的兜底渐变 */
-.guess-card {
+/* 汽水音乐入口卡片：品牌绿色渐变 + 音符水印 */
+.qishui-card {
   background: linear-gradient(135deg, #16a34a 0%, #0d9488 55%, #0ea5e9 100%);
+}
+.qishui-card-deco {
+  position: absolute;
+  right: -10px;
+  bottom: -20px;
+  font-size: 118px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.16);
+  transform: rotate(-12deg);
+  pointer-events: none;
+  transition: transform 0.5s ease;
+}
+.group:hover .qishui-card-deco {
+  transform: rotate(-6deg) scale(1.06);
 }
 
 /* Card animation */

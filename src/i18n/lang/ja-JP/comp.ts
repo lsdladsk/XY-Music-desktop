@@ -174,6 +174,8 @@ export default {
     hotArtistsDesc: '今最も人気のあるアーティスト',
     fmTrash: '嫌い',
     fmNext: '次へ',
+    qishuiEntry: '汽水音楽',
+    qishuiEntryDesc: '汽水音楽の曲を検索して、そのまま再生',
     quickNav: {
       myFavorite: 'お気に入り',
       playHistory: '再生履歴',

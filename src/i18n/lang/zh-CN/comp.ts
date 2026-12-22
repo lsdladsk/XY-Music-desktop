@@ -167,6 +167,8 @@ export default {
     hotArtistsDesc: '当下最受欢迎的歌手',
     fmTrash: '不喜欢',
     fmNext: '下一首',
+    qishuiEntry: '汽水音乐',
+    qishuiEntryDesc: '在汽水曲库里搜歌，点开就能播',
     quickNav: {
       myFavorite: '我的收藏',
       playHistory: '播放历史',

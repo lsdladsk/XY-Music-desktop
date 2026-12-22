@@ -25,6 +25,7 @@ import {
   readEmbeddedLyrics,
   writeDownloadTags
 } from './downloadMetadata';
+import { parseQishuiMediaUrl } from './qishuiTrial';
 
 // ─── Helpers ─────────────────────────────────────────────────────────
 
@@ -500,6 +501,13 @@ class DownloadManager {
       if (pluginMedia) {
         requestUrl = pluginMedia.url;
         Object.assign(headers, pluginMedia.headers);
+      }
+
+      // 汽水音乐代理直链：qishui-media:// 还原成上游 HTTPS 地址并补 UA（主进程请求不带 Referer）
+      const qishuiMedia = parseQishuiMediaUrl(task.url);
+      if (qishuiMedia) {
+        requestUrl = qishuiMedia.url;
+        Object.assign(headers, qishuiMedia.headers);
       }
 
       // Start download

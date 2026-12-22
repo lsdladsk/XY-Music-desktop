@@ -20,6 +20,11 @@ const UNAVAILABLE_SEARCH: QishuiTrialSearchResponse = {
   error: '汽水搜索仅在桌面客户端可用'
 };
 
+/** 列表行数据：搜索结果 + 解析出的音频信息（完整 / 试听 / 不可播） */
+export interface QishuiRow extends QishuiTrialTrack {
+  audio?: QishuiTrialAudioResponse;
+}
+
 export const searchQishui = async (
   keyword: string,
   limit = 20,
