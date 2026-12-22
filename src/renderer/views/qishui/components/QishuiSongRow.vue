@@ -50,7 +50,7 @@
         <i
           class="iconfont icon-likefill text-xl transition text-gray-500 dark:text-gray-400 hover:text-red-500"
           :class="{ 'like-active': favorite }"
-          :title="favorite ? '取消喜欢' : '喜欢'"
+          :title="favorite ? '取消收藏' : '收藏'"
           @click="emit('toggle-favorite')"
         />
       </div>
@@ -106,7 +106,7 @@ const props = defineProps<{
   playing: boolean;
   /** 正在解析音频地址 */
   loading: boolean;
-  /** 是否已喜欢 */
+  /** 是否已收藏 */
   favorite: boolean;
 }>();
 
@@ -193,11 +193,11 @@ const menuOptions = computed<MenuOption[]>(() => [
     icon: () => h('i', { class: 'ri-play-list-2-line' })
   },
   {
-    label: props.favorite ? '取消喜欢' : '喜欢',
+    label: props.favorite ? '取消收藏' : '收藏',
     key: 'favorite',
     icon: () =>
       h('i', {
-        class: props.favorite ? 'ri-heart-fill text-red-500' : 'ri-heart-3-line'
+        class: props.favorite ? 'ri-thumb-up-fill text-green-500' : 'ri-thumb-up-line'
       })
   },
   {

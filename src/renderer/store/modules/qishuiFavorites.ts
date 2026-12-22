@@ -8,7 +8,7 @@ import type { QishuiTrialTrack } from '../../../shared/qishuiTrial';
 const STORAGE_KEY = 'qishuiFavorites';
 
 /**
- * 汽水音乐「喜欢」列表（仅保存在本机）。
+ * 汽水音乐「收藏」列表（仅保存在本机）。
  *
  * 汽水曲目 ID 不属于网易云，写入主收藏列表（favoriteList）会让收藏页按网易云接口
  * 查不到这些歌，因此单独存放完整的曲目快照，只服务汽水页面与后续扩展。
@@ -44,7 +44,7 @@ export const useQishuiFavoritesStore = defineStore('qishuiFavorites', () => {
     setLocalStorageItem(STORAGE_KEY, favorites.value);
   };
 
-  /** 切换喜欢状态，返回切换后是否为喜欢 */
+  /** 切换收藏状态，返回切换后是否为收藏 */
   const toggle = (track: QishuiTrialTrack): boolean => {
     if (favoriteIds.value.has(track.id)) {
       remove(track.id);

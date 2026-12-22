@@ -92,11 +92,11 @@
                 v-if="resultFavoriteCount > 0"
                 class="fav-filter-btn"
                 :class="{ 'fav-filter-btn--on': onlyFavorites }"
-                :title="onlyFavorites ? '显示全部结果' : '只看已喜欢的曲目'"
+                :title="onlyFavorites ? '显示全部结果' : '只看已收藏的曲目'"
                 @click="onlyFavorites = !onlyFavorites"
               >
                 <i :class="onlyFavorites ? 'ri-heart-fill' : 'ri-heart-3-line'" />
-                <span>只看喜欢 {{ resultFavoriteCount }}</span>
+                <span>只看收藏 {{ resultFavoriteCount }}</span>
               </button>
               <button class="play-all-btn" :disabled="playingAllLoading" @click="handlePlayAll">
                 <n-spin v-if="playingAllLoading" :size="14" />
@@ -163,11 +163,6 @@
                 <span>{{ loadingMore ? '加载中' : '加载更多' }}</span>
               </button>
             </div>
-
-            <p class="qs-footnote">
-              搜索与音频来自汽水音乐公开接口；标记「试听」的 VIP
-              曲目只提供试听片段。喜欢仅保存在本机，不会写入网易云账号；下载走现有下载队列。
-            </p>
           </template>
         </section>
       </div>
@@ -242,7 +237,7 @@ const previewCount = computed(
   () => tracks.value.filter((row) => row.audio?.ok && row.audio.isPreview).length
 );
 
-// 「只看喜欢」：只筛选当前结果里已喜欢的曲目；若都取消了则自动回退到全部
+// 「只看收藏」：只筛选当前结果里已收藏的曲目；若都取消了则自动回退到全部
 const resultFavoriteCount = computed(
   () => tracks.value.filter((row) => qishuiFavorites.isFavorite(row.id)).length
 );
@@ -460,10 +455,10 @@ const handlePlayNext = async (row: QishuiRow) => {
   }
 };
 
-/** 喜欢：只保存在本机（不写入网易云收藏） */
+/** 收藏：只保存在本机（不写入网易云账号） */
 const handleToggleFavorite = (row: QishuiRow) => {
   const liked = qishuiFavorites.toggle(row);
-  message.success(liked ? `已喜欢《${row.name}》` : `已取消喜欢《${row.name}》`);
+  message.success(liked ? `已收藏《${row.name}》` : `已取消收藏《${row.name}》`);
 };
 
 /** 下载：复用现有下载队列；主进程会把 qishui-media:// 还原成上游直链 */
@@ -789,7 +784,7 @@ watch(
   overflow: hidden;
 }
 
-/* 「只看喜欢」筛选按钮 */
+/* 「只看收藏」筛选按钮 */
 .fav-filter-btn {
   display: inline-flex;
   align-items: center;
@@ -906,12 +901,5 @@ watch(
 .dark .qs-more-btn:hover:not(:disabled) {
   border-color: #22c55e;
   color: #4ade80;
-}
-
-.qs-footnote {
-  margin-top: 14px;
-  font-size: 12px;
-  line-height: 1.7;
-  color: #9ca3af;
 }
 </style>
