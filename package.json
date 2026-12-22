@@ -137,7 +137,7 @@
     "appId": "com.xy.music",
     "productName": "XYMusicPlayer",
     "directories": {
-      "output": "../release"
+      "output": "dist"
     },
     "electronDist": "node_modules/electron/dist",
     "files": [
