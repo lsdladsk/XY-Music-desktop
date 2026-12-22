@@ -116,6 +116,7 @@ const layoutRouter = [
   },
   {
     // 汽水音乐试听接入（实验分支 feature/qishui-search-trial）：独立页面，侧边栏隐藏
+    // back: true → 顶部导航栏不显示 tabs，改为左上角返回按钮（与 MV/设置页一致）
     path: '/qishui',
     name: 'qishui',
     meta: {
@@ -123,7 +124,8 @@ const layoutRouter = [
       icon: 'ri-music-2-fill',
       keepAlive: true,
       isMobile: true,
-      hideInSidebar: true
+      hideInSidebar: true,
+      back: true
     },
     component: () => import('@/views/qishui/index.vue')
   }

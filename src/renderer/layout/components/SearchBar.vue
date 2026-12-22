@@ -202,8 +202,6 @@ const tabs = computed(() => {
       path: '/toplist',
       icon: 'ri-bar-chart-grouped-fill'
     },
-    // 汽水音乐试听接入（实验分支）：独立入口，不改变现有网易云搜索链路
-    { key: 'qishui', label: '汽水', path: '/qishui', icon: 'ri-music-2-fill' },
     { key: 'mv', label: t('comp.mv'), path: '/mv', icon: 'ri-movie-2-fill' },
     {
       key: 'localMusic',

@@ -5,6 +5,7 @@
         <!-- Header -->
         <section class="page-padding-x pt-8 pb-5">
           <h1
+            ref="titleElRef"
             class="text-3xl md:text-4xl font-bold tracking-tight text-neutral-900 dark:text-white mb-1"
           >
             汽水搜索
@@ -183,6 +184,7 @@ import { useRoute } from 'vue-router';
 import { buildQishuiSong, fetchQishuiAudio, type QishuiRow, searchQishui } from '@/api/qishui';
 import PlayBottom from '@/components/common/PlayBottom.vue';
 import { useDownload } from '@/hooks/useDownload';
+import { useScrollTitle } from '@/hooks/useScrollTitle';
 import { usePlayerStore } from '@/store/modules/player';
 import { usePlaylistStore } from '@/store/modules/playlist';
 import { useQishuiFavoritesStore } from '@/store/modules/qishuiFavorites';
@@ -216,6 +218,10 @@ const hasMore = ref(false);
 const nextCursor = ref('');
 const loadingMore = ref(false);
 const onlyFavorites = ref(false);
+
+// 页面标题滚出视口后，在顶部导航栏（返回按钮旁）显示「汽水搜索」
+const titleElRef = ref<HTMLElement | null>(null);
+useScrollTitle('汽水搜索', titleElRef);
 
 // 竞态守卫：只接受最后一次搜索的结果
 let searchSeq = 0;
@@ -776,9 +782,9 @@ watch(
   color: #9ca3af;
 }
 .qs-row--skeleton .qs-cover {
-  width: 46px;
-  height: 46px;
-  border-radius: 10px;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
   flex-shrink: 0;
   overflow: hidden;
 }

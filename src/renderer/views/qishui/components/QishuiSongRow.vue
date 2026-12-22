@@ -41,7 +41,7 @@
 
     <div class="qs-duration">{{ formatDuration(row.durationMs) }}</div>
 
-    <!-- 操作胶囊：喜欢 / 下一首播放 / 播放暂停（仿网易云列表行） -->
+    <!-- 操作胶囊：喜欢 / 下一首播放 / 播放暂停（与网易云列表行 StandardSongItem 同款） -->
     <div class="qs-operating" @click.stop>
       <button
         class="qs-op-like"
@@ -49,22 +49,19 @@
         :title="favorite ? '取消喜欢' : '喜欢'"
         @click="emit('toggle-favorite')"
       >
-        <i :class="favorite ? 'ri-heart-fill' : 'ri-heart-3-line'" />
+        <i class="iconfont icon-likefill" />
       </button>
       <button class="qs-op-next" title="下一首播放" @click="emit('play-next')">
-        <i class="ri-skip-forward-fill" />
+        <i class="iconfont ri-skip-forward-fill" />
       </button>
       <button
         class="qs-op-play"
-        :class="{
-          'qs-op-play--on': playing,
-          'qs-op-play--current': active && !playing
-        }"
+        :class="{ 'qs-op-play--on': playing }"
         :title="playing ? '暂停' : '播放'"
         @click="emit('play')"
       >
-        <n-spin v-if="loading" :size="14" />
-        <i v-else :class="playing ? 'ri-pause-fill' : 'ri-play-fill'" />
+        <n-spin v-if="loading" :size="16" />
+        <i v-else class="iconfont" :class="playing ? 'icon-stop' : 'icon-playfill'" />
       </button>
     </div>
 
@@ -281,9 +278,9 @@ const onMenuSelect = (key: string | number) => {
 }
 
 .qs-cover {
-  width: 46px;
-  height: 46px;
-  border-radius: 10px;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
   overflow: hidden;
   flex-shrink: 0;
   background: #f3f4f6;
@@ -303,7 +300,7 @@ const onMenuSelect = (key: string | number) => {
 }
 
 .qs-title {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   color: #111827;
   white-space: nowrap;
@@ -377,34 +374,35 @@ const onMenuSelect = (key: string | number) => {
   flex-shrink: 0;
 }
 
-/* ── 操作胶囊（与网易云列表行 StandardSongItem 同款布局） ── */
+/* ── 操作胶囊（与网易云列表行 StandardSongItem 同款：白底灰边胶囊 + 实心喜欢/下一首 + 灰圆播放键） ── */
 .qs-operating {
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  margin-left: 4px;
+  margin-left: 16px;
   border-radius: 9999px;
   border: 1px solid #e5e7eb;
   background: #fff;
 }
 .dark .qs-operating {
   border-color: #374151;
-  background: #0a0a0a;
+  background: #000;
 }
 
 .qs-operating button {
   display: flex;
   align-items: center;
   justify-content: center;
+  border: none;
   background: transparent;
   cursor: pointer;
   padding: 0;
 }
 
 .qs-op-like {
-  margin: 0 6px 0 14px;
-  border: none;
-  font-size: 19px;
+  margin: 0 8px 0 16px;
+  font-size: 20px;
+  line-height: 1;
   color: #6b7280;
   transition:
     color 0.15s,
@@ -428,9 +426,9 @@ const onMenuSelect = (key: string | number) => {
 }
 
 .qs-op-next {
-  margin-right: 6px;
-  border: none;
-  font-size: 18px;
+  margin-right: 8px;
+  font-size: 20px;
+  line-height: 1;
   color: #6b7280;
   transition:
     color 0.15s,
@@ -449,44 +447,36 @@ const onMenuSelect = (key: string | number) => {
   color: #4ade80;
 }
 
-.qs-op-play {
-  width: 36px;
-  height: 36px;
+.qs-op-play,
+.qs-operating .qs-op-play {
+  width: 40px;
+  height: 40px;
   border-radius: 9999px;
-  font-size: 17px;
+  font-size: 18px;
+  line-height: 1;
   color: #111827;
-  background: #f3f4f6;
-  border: 1px solid transparent;
+  background: #d1d5db;
+  border: 1px solid #e5e7eb;
   transition:
     background 0.15s,
     color 0.15s,
     border-color 0.15s,
     transform 0.1s;
 }
-.dark .qs-op-play {
+.dark .qs-operating .qs-op-play {
   color: #f3f4f6;
   background: #1f2937;
+  border-color: #374151;
 }
-.qs-op-play:hover {
+.qs-operating .qs-op-play:hover,
+.qs-operating .qs-op-play--on,
+.qs-operating .qs-op-play--on:hover {
   background: #22c55e;
-  color: #fff;
-}
-.qs-op-play:active {
-  transform: scale(0.92);
-}
-.qs-op-play--current {
   border-color: #22c55e;
-  color: #16a34a;
-  background: #fff;
-}
-.dark .qs-op-play--current {
-  color: #4ade80;
-  background: transparent;
-}
-.qs-op-play--on,
-.qs-op-play--on:hover {
-  background: #22c55e;
   color: #fff;
+}
+.qs-operating .qs-op-play:active {
+  transform: scale(0.92);
 }
 
 /* ── Playing bars ───────────────────────────────────── */
