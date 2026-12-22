@@ -128,6 +128,20 @@ const layoutRouter = [
       back: true
     },
     component: () => import('@/views/qishui/index.vue')
+  },
+  {
+    // 汽水音乐本机收藏 / 喜欢列表页（数据仅存本机 localStorage）
+    path: '/qishui/library',
+    name: 'qishui-library',
+    meta: {
+      title: '汽水收藏',
+      icon: 'ri-heart-3-fill',
+      keepAlive: true,
+      isMobile: true,
+      hideInSidebar: true,
+      back: true
+    },
+    component: () => import('@/views/qishui/library.vue')
   }
 ];
 export default layoutRouter;

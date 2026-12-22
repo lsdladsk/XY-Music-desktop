@@ -4,12 +4,24 @@
       <div class="qishui-content pb-32">
         <!-- Header -->
         <section class="page-padding-x pt-1 pb-5">
-          <h1
-            ref="titleElRef"
-            class="text-3xl md:text-4xl font-bold tracking-tight text-neutral-900 dark:text-white mb-1"
-          >
-            汽水搜索
-          </h1>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h1
+              ref="titleElRef"
+              class="text-3xl md:text-4xl font-bold tracking-tight text-neutral-900 dark:text-white mb-1"
+            >
+              汽水搜索
+            </h1>
+            <div class="flex items-center gap-2">
+              <button class="qs-lib-btn" @click="openLibrary('favorite')">
+                <i class="ri-heart-3-line" />
+                <span>收藏 {{ favoriteCount }}</span>
+              </button>
+              <button class="qs-lib-btn" @click="openLibrary('like')">
+                <i class="ri-thumb-up-line" />
+                <span>喜欢 {{ likeCount }}</span>
+              </button>
+            </div>
+          </div>
 
           <!-- Search box -->
           <div class="qs-search mt-6">
@@ -87,7 +99,17 @@
                 · 已检测 {{ checkedCount }} 首（完整 {{ fullCount }} / 试听 {{ previewCount }}）
               </span>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                v-if="fullCount > 0"
+                class="fav-filter-btn"
+                :class="{ 'fav-filter-btn--on': onlyFull }"
+                :title="onlyFull ? '显示全部结果' : '只看可完整播放的曲目（过滤试听片段）'"
+                @click="onlyFull = !onlyFull"
+              >
+                <i :class="onlyFull ? 'ri-checkbox-circle-fill' : 'ri-checkbox-circle-line'" />
+                <span>只看完整版 {{ fullCount }}</span>
+              </button>
               <button
                 v-if="resultFavoriteCount > 0"
                 class="fav-filter-btn"
@@ -139,7 +161,7 @@
 
           <!-- Result list -->
           <template v-else-if="tracks.length">
-            <div class="qs-list">
+            <div v-if="visibleTracks.length" class="qs-list">
               <qishui-song-row
                 v-for="(row, index) in visibleTracks"
                 :key="row.id"
@@ -156,6 +178,19 @@
                 @toggle-like="handleToggleLike(row)"
                 @download="handleDownload(row)"
               />
+            </div>
+
+            <div v-else class="qs-state qs-state--inline">
+              <i class="ri-filter-off-line text-4xl opacity-30" />
+              <p class="text-sm text-neutral-600 dark:text-neutral-300">
+                当前筛选条件下没有可显示的曲目
+              </p>
+              <p class="text-xs text-neutral-400">
+                完整版 {{ fullCount }} 首 · 已收藏 {{ resultFavoriteCount }} 首（当前结果范围内）
+              </p>
+              <button class="qs-retry-btn" @click="clearFilters">
+                <i class="ri-refresh-line" /> 清除筛选
+              </button>
             </div>
 
             <div v-if="hasMore" class="qs-more">
@@ -176,7 +211,7 @@
 <script lang="ts" setup>
 import { createDiscreteApi } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 import { buildQishuiSong, fetchQishuiAudio, type QishuiRow, searchQishui } from '@/api/qishui';
 import PlayBottom from '@/components/common/PlayBottom.vue';
@@ -198,6 +233,7 @@ defineOptions({
 const { message } = createDiscreteApi(['message']);
 
 const route = useRoute();
+const router = useRouter();
 const playerStore = usePlayerStore();
 const playlistStore = usePlaylistStore();
 const qishuiFavorites = useQishuiFavoritesStore();
@@ -217,6 +253,7 @@ const hasMore = ref(false);
 const nextCursor = ref('');
 const loadingMore = ref(false);
 const onlyFavorites = ref(false);
+const onlyFull = ref(false);
 
 // 页面标题滚出视口后，在顶部导航栏（返回按钮旁）显示「汽水搜索」
 const titleElRef = ref<HTMLElement | null>(null);
@@ -245,10 +282,26 @@ const previewCount = computed(
 const resultFavoriteCount = computed(
   () => tracks.value.filter((row) => qishuiFavorites.isFavorite(row.id)).length
 );
+const favoriteCount = computed(() => qishuiFavorites.favorites.length);
+const likeCount = computed(() => qishuiLikes.likes.length);
+// 「只看完整版」：过滤掉试听片段、不可播与尚未检测完的曲目；与收藏筛选叠加生效
 const visibleTracks = computed(() => {
-  if (!onlyFavorites.value || resultFavoriteCount.value === 0) return tracks.value;
-  return tracks.value.filter((row) => qishuiFavorites.isFavorite(row.id));
+  let list = tracks.value;
+  if (onlyFull.value) {
+    list = list.filter((row) => row.audio?.ok && !row.audio.isPreview);
+  }
+  if (onlyFavorites.value && resultFavoriteCount.value > 0) {
+    list = list.filter((row) => qishuiFavorites.isFavorite(row.id));
+  }
+  return list;
 });
+const clearFilters = () => {
+  onlyFull.value = false;
+  onlyFavorites.value = false;
+};
+const openLibrary = (tab: 'favorite' | 'like') => {
+  void router.push({ name: 'qishui-library', query: { tab } });
+};
 
 // ==================== 音频地址解析（按曲目缓存，去重） ====================
 
@@ -314,6 +367,7 @@ const handleSearch = async (input?: string) => {
   nextCursor.value = '';
   loadingMore.value = false;
   onlyFavorites.value = false;
+  onlyFull.value = false;
   try {
     const res = await searchQishui(value, 20, 0);
     if (seq !== searchSeq) return;
@@ -379,6 +433,7 @@ const clearKeyword = () => {
   nextCursor.value = '';
   loadingMore.value = false;
   onlyFavorites.value = false;
+  onlyFull.value = false;
   searchSeq++;
   loading.value = false;
 };
@@ -394,8 +449,8 @@ const handlePlay = async (row: QishuiRow) => {
       return;
     }
     const latestRow = tracks.value.find((item) => item.id === row.id) ?? row;
-    // 只把已有直链的曲目放进播放列表，避免「下一首」落到没有地址的条目上
-    const context = tracks.value
+    // 只把当前可见（含筛选）且已有直链的曲目放进播放列表，避免「下一首」落到没有地址/被筛掉的条目
+    const context = visibleTracks.value
       .filter((item) => item.audio?.ok && item.audio.url)
       .map((item) => buildQishuiSong(item, item.audio));
     const target =
@@ -421,10 +476,10 @@ const handlePlay = async (row: QishuiRow) => {
 };
 
 const handlePlayAll = async () => {
-  if (!tracks.value.length || playingAllLoading.value) return;
+  if (!visibleTracks.value.length || playingAllLoading.value) return;
   playingAllLoading.value = true;
   try {
-    const snapshot = [...tracks.value];
+    const snapshot = [...visibleTracks.value];
     await Promise.all(snapshot.map((item) => ensureAudio(item.id)));
     const playable = snapshot.filter((item) => item.audio?.ok && item.audio.url);
     if (!playable.length) {
@@ -834,6 +889,54 @@ watch(
   border-color: #f87171;
   background: rgba(239, 68, 68, 0.14);
   color: #fca5a5;
+}
+
+/* 收藏 / 喜欢 列表入口 */
+.qs-lib-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 13px;
+  border: 1px solid #e5e7eb;
+  border-radius: 9999px;
+  background: #fff;
+  color: #4b5563;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
+}
+.qs-lib-btn i {
+  font-size: 14px;
+}
+.qs-lib-btn:hover {
+  border-color: #22c55e;
+  color: #16a34a;
+  background: #f0fdf4;
+}
+.dark .qs-lib-btn {
+  border-color: #374151;
+  background: transparent;
+  color: #d1d5db;
+}
+.dark .qs-lib-btn:hover {
+  border-color: #22c55e;
+  color: #4ade80;
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.qs-state--inline {
+  padding: 48px 0;
+  border-radius: 22px;
+  border: 1px dashed #e5e7eb;
+  background: #fafafa;
+}
+.dark .qs-state--inline {
+  border-color: #1f2937;
+  background: rgba(17, 24, 39, 0.4);
 }
 
 /* ── States ─────────────────────────────────────────── */

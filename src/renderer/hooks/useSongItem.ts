@@ -3,11 +3,13 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { usePlayerStore, useRecommendStore } from '@/store';
+import { useQishuiFavoritesStore } from '@/store/modules/qishuiFavorites';
 import type { SongResult } from '@/types/music';
 import { getImgUrl } from '@/utils';
 import { getImageBackground } from '@/utils/linearColor';
 
 import { dislikeRecommendedSong } from '../api/music';
+import { songToQishuiTrack } from '../api/qishui';
 import { useArtist } from './useArtist';
 import { useDownload } from './useDownload';
 
@@ -15,6 +17,7 @@ export function useSongItem(props: { item: SongResult; canRemove?: boolean }) {
   const { t } = useI18n();
   const playerStore = usePlayerStore();
   const recommendStore = useRecommendStore();
+  const qishuiFavorites = useQishuiFavoritesStore();
   const message = useMessage();
   const { downloadMusic, downloadLyric } = useDownload();
   const { navigateToArtist } = useArtist();
@@ -34,13 +37,18 @@ export function useSongItem(props: { item: SongResult; canRemove?: boolean }) {
   const isPlaying = computed(() => playMusic.value.id === props.item.id);
 
   // 收藏与不喜欢状态
+  // 汽水曲目：收藏状态读本机 qishuiFavorites，不混入网易云 favoriteList（否则收藏页查不到）
   const isFavorite = computed(() => {
+    if (props.item.source === 'qishui') {
+      return qishuiFavorites.isFavorite(String(props.item.id));
+    }
     const numericId =
       typeof props.item.id === 'string' ? parseInt(props.item.id, 10) : props.item.id;
     return playerStore.favoriteList.includes(numericId);
   });
 
   const isDislike = computed(() => {
+    if (props.item.source === 'qishui') return false;
     const numericId =
       typeof props.item.id === 'string' ? parseInt(props.item.id, 10) : props.item.id;
     return playerStore.dislikeList.includes(numericId);
@@ -77,6 +85,16 @@ export function useSongItem(props: { item: SongResult; canRemove?: boolean }) {
   // 切换收藏状态
   const toggleFavorite = async (e: Event) => {
     e && e.stopPropagation();
+
+    // 汽水曲目：走本机收藏列表（与汽水搜索页心形共用同一份数据）
+    if (props.item.source === 'qishui') {
+      const favorited = qishuiFavorites.toggle(songToQishuiTrack(props.item));
+      message.success(
+        favorited ? `已收藏《${props.item.name}》` : `已取消收藏《${props.item.name}》`
+      );
+      return;
+    }
+
     const numericId =
       typeof props.item.id === 'string' ? parseInt(props.item.id, 10) : props.item.id;
 
@@ -95,6 +113,9 @@ export function useSongItem(props: { item: SongResult; canRemove?: boolean }) {
   // 切换不喜欢状态
   const toggleDislike = async (e: Event) => {
     e && e.stopPropagation();
+
+    // 汽水曲目不属于网易云推荐体系，不写入 dislikeList，也不调用每日推荐接口
+    if (props.item.source === 'qishui') return;
 
     if (isDislike.value) {
       playerStore.removeFromDislikeList(props.item.id);

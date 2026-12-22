@@ -410,6 +410,7 @@ import { useWindowSize } from '@vueuse/core';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
+import { songToQishuiTrack } from '@/api/qishui';
 import MobilePlayerSettings from '@/components/player/MobilePlayerSettings.vue';
 import {
   allTime,
@@ -432,6 +433,7 @@ import { usePlayMode } from '@/hooks/usePlayMode';
 import { useLyricWindowControls } from '@/hooks/useWindowControls';
 import { audioService } from '@/services/audioService';
 import { usePlayerStore } from '@/store/modules/player';
+import { useQishuiFavoritesStore } from '@/store/modules/qishuiFavorites';
 import type { LyricConfig } from '@/types/lyric';
 import { getImgUrl, secondToMinute } from '@/utils';
 import { getTextColors } from '@/utils/linearColor';
@@ -440,6 +442,7 @@ import { showBottomToast } from '@/utils/shortcutToast';
 
 const { t } = useI18n();
 const playerStore = usePlayerStore();
+const qishuiFavorites = useQishuiFavoritesStore();
 
 // 播放控制相关
 const play = computed(() => playerStore.isPlay);
@@ -503,14 +506,24 @@ const showPlaylist = () => {
 
 // 喜欢歌曲
 const isFavorite = computed(() => {
-  return playerStore.favoriteList.includes(playMusic.value.id as number);
+  const song = playMusic.value;
+  if (!song?.id) return false;
+  // 汽水曲目收藏保存在本机，不混入网易云 favoriteList
+  if (song.source === 'qishui') return qishuiFavorites.isFavorite(String(song.id));
+  return playerStore.favoriteList.includes(song.id as number);
 });
 
 const toggleFavorite = () => {
+  const song = playMusic.value;
+  if (!song?.id) return;
+  if (song.source === 'qishui') {
+    qishuiFavorites.toggle(songToQishuiTrack(song));
+    return;
+  }
   if (isFavorite.value) {
-    playerStore.removeFromFavorite(playMusic.value.id as number);
+    playerStore.removeFromFavorite(song.id as number);
   } else {
-    playerStore.addToFavorite(playMusic.value.id as number);
+    playerStore.addToFavorite(song.id as number);
   }
 };
 

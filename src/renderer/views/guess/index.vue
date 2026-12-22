@@ -334,26 +334,27 @@ const isCardPlaying = computed(() => {
   return !!song && playerCoreStore.currentSong?.id === song.id && playerCoreStore.isPlaying;
 });
 
-/** 可参与推荐的本地历史歌曲（排除播客与本地文件） */
+/** 可参与推荐的本地历史歌曲（排除播客、本地文件与汽水曲目——汽水 19 位 ID 不能当网易云种子） */
 const getSeedHistory = () => {
   const history = (playHistoryStore.musicHistory || []) as Array<any>;
   return history
     .filter((item) => {
       if (!item || item.isPodcast) return false;
+      if (item.source === 'qishui') return false;
       if (String(item.playMusicUrl || '').startsWith('local://')) return false;
       const id = Number(item.id);
-      return Number.isFinite(id) && id > 0;
+      return Number.isSafeInteger(id) && id > 0;
     })
     .slice(0, MAX_SEEDS);
 };
 
-/** 可参与推荐的本地收藏歌曲 ID（排除 B 站等非数字 ID） */
+/** 可参与推荐的本地收藏歌曲 ID（排除 B 站、汽水等非网易云 / 超出安全整数范围的 ID） */
 const getFavoriteIds = (): number[] => {
   const ids: number[] = [];
   const seen = new Set<number>();
   ((favoriteStore.favoriteList || []) as Array<number | string>).forEach((raw) => {
     const id = Number(raw);
-    if (!Number.isFinite(id) || id <= 0 || seen.has(id)) return;
+    if (!Number.isSafeInteger(id) || id <= 0 || seen.has(id)) return;
     seen.add(id);
     ids.push(id);
   });

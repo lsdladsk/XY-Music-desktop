@@ -1,8 +1,10 @@
 import { onMounted, onUnmounted } from 'vue';
 
 import i18n from '@/../i18n/renderer';
+import { songToQishuiTrack } from '@/api/qishui';
 import { audioService } from '@/services/audioService';
 import { usePlayerStore, useSettingsStore } from '@/store';
+import { useQishuiFavoritesStore } from '@/store/modules/qishuiFavorites';
 
 import {
   hasShortcutAction,
@@ -127,11 +129,26 @@ export async function handleShortcutAction(action: ShortcutAction) {
         }
         break;
       case 'toggleFavorite': {
-        if (!playerStore.playMusic?.id) {
+        const currentSong = playerStore.playMusic;
+        if (!currentSong?.id) {
           return;
         }
 
-        const currentSongId = Number(playerStore.playMusic.id);
+        // 汽水曲目收藏走本机 qishuiFavorites（19 位字符串 ID 不能写进网易云 favoriteList）
+        if (currentSong.source === 'qishui') {
+          const qishuiFavorites = useQishuiFavoritesStore();
+          const isFavorited = qishuiFavorites.isFavorite(String(currentSong.id));
+          qishuiFavorites.toggle(songToQishuiTrack(currentSong));
+          showToast(
+            isFavorited
+              ? t('player.playBar.unFavorite', { name: currentSong.name })
+              : t('player.playBar.favorite', { name: currentSong.name }),
+            isFavorited ? 'ri-heart-line' : 'ri-heart-fill'
+          );
+          break;
+        }
+
+        const currentSongId = Number(currentSong.id);
         const isFavorite = playerStore.favoriteList.includes(currentSongId);
 
         if (isFavorite) {

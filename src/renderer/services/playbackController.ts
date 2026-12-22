@@ -137,12 +137,12 @@ const triggerPreload = async (song: SongResult, gen: number): Promise<void> => {
  */
 const updateDocumentTitle = (music: SongResult): void => {
   let title = music.name;
-  if (music.source === 'netease' && music?.song?.artists) {
-    title += ` - ${music.song.artists.reduce(
-      (prev: string, curr: any) => `${prev}${curr.name}/`,
-      ''
-    )}`;
-  }
+  // 网易云 / 汽水曲目都带歌手信息（汽水没有 music.song，只有 ar），统一拼上
+  const artists: Array<{ name?: string }> = music.ar?.length
+    ? music.ar
+    : ((music.song?.artists as Array<{ name?: string }>) ?? []);
+  const names = artists.map((artist) => artist?.name).filter(Boolean);
+  if (names.length) title += ` - ${names.join('/')}`;
   document.title = 'XYMusicPlayer - ' + title;
 };
 
@@ -255,17 +255,26 @@ export const playTrack = async (
     } catch (error) {
       if (gen !== getCurrentGeneration()) return false;
       const name = (error as Error)?.name;
+      // 汽水代理地址（qishui-media://）同样会过期（上游直链约 5 分钟失效），
+      // 初次加载失败时也要像 http 直链一样清掉缓存重取一次新地址。
+      const isQishuiProxy = Boolean(audioUrl && /^qishui-media:\/\//i.test(audioUrl));
       if (
         attempt === 0 &&
         !options.recovery &&
         audioUrl &&
-        /^https?:\/\//i.test(audioUrl) &&
+        (/^https?:\/\//i.test(audioUrl) || isQishuiProxy) &&
         name !== 'AbortError' &&
         name !== 'NotAllowedError'
       ) {
         await clearParsedUrlCache(music.id);
         if (gen !== getCurrentGeneration()) return false;
-        candidate = { ...originalMusic, playMusicUrl: undefined, expiredAt: undefined };
+        candidate = {
+          ...originalMusic,
+          playMusicUrl: undefined,
+          expiredAt: undefined,
+          // 旧历史记录可能缺 source：既然地址是汽水代理协议，重试时补回汽水来源
+          ...(isQishuiProxy ? { source: 'qishui' as const } : {})
+        };
         continue;
       }
 

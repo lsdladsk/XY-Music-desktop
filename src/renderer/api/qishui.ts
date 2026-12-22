@@ -25,6 +25,26 @@ export interface QishuiRow extends QishuiTrialTrack {
   audio?: QishuiTrialAudioResponse;
 }
 
+/** 把通用 SongResult（历史/队列里拿到的）还原成汽水收藏/喜欢 store 需要的 track 快照 */
+export const songToQishuiTrack = (song: Partial<SongResult>): QishuiTrialTrack => {
+  const artists = ((song.ar?.length ? song.ar : song.artists) ?? []) as Array<{
+    id?: string | number;
+    name?: string;
+  }>;
+  return {
+    id: String(song.id ?? ''),
+    name: song.name || '未知歌曲',
+    artists: artists
+      .map((artist) => ({
+        id: String(artist?.id ?? ''),
+        name: String(artist?.name ?? '').trim()
+      }))
+      .filter((artist) => Boolean(artist.name)),
+    durationMs: Number(song.dt ?? song.duration ?? 0) || 0,
+    coverUrl: song.picUrl || song.al?.picUrl || ''
+  };
+};
+
 export const searchQishui = async (
   keyword: string,
   limit = 20,

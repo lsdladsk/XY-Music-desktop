@@ -422,7 +422,20 @@ const loadHistoryData = async () => {
   try {
     const startIndex = (currentPage.value - 1) * pageSize;
     const endIndex = startIndex + pageSize;
-    const currentPageItems = currentList.slice(startIndex, endIndex);
+    const currentPageItems = currentList.slice(startIndex, endIndex).map((item: any) => {
+      // 兼容旧历史：汽水曲目 ID 是 19 位数字字符串，早期记录可能缺 source，
+      // 不补回来会被当成网易云 ID 走解析链（必失败）。仅对非本地、长数字串且未标 source 的条目兜底。
+      if (
+        item &&
+        typeof item.id === 'string' &&
+        !item.source &&
+        /^\d{15,}$/.test(item.id) &&
+        !String(item.playMusicUrl || '').startsWith('local://')
+      ) {
+        return { ...item, source: 'qishui' };
+      }
+      return item;
+    });
 
     // 根据分类处理不同的数据
     if (currentCategory.value === 'songs') {
