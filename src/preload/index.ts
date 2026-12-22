@@ -8,6 +8,8 @@ import {
   type NativeMenuCommand,
   type NativeMenuState
 } from '../shared/nativeMenu';
+import type { QishuiTrialAudioResponse, QishuiTrialSearchResponse } from '../shared/qishuiTrial';
+import { QISHUI_TRIAL_CHANNELS } from '../shared/qishuiTrial';
 
 // Keep scope IDs monotonic across renderer hot reloads until the document reloads.
 let nextLyricControlsScope = 0;
@@ -112,6 +114,17 @@ const api = {
   },
   // 搜索建议
   getSearchSuggestions: (keyword: string) => ipcRenderer.invoke('get-search-suggestions', keyword),
+
+  // 汽水音乐试听接入（实验分支 feature/qishui-search-trial）
+  qishuiTrialSearch: (keyword: string, limit = 20, offset = 0) =>
+    ipcRenderer.invoke(
+      QISHUI_TRIAL_CHANNELS.search,
+      keyword,
+      limit,
+      offset
+    ) as Promise<QishuiTrialSearchResponse>,
+  qishuiTrialAudio: (trackId: string) =>
+    ipcRenderer.invoke(QISHUI_TRIAL_CHANNELS.audio, trackId) as Promise<QishuiTrialAudioResponse>,
 
   // 落雪音乐 HTTP 请求（绕过 CORS）
   lxMusicHttpRequest: (request: { url: string; options: any; requestId: string }) =>

@@ -2,6 +2,7 @@ import { ElectronAPI } from '@electron-toolkit/preload';
 
 import type { AppUpdateState } from '../shared/appUpdate';
 import type { NativeMenuCommand, NativeMenuState } from '../shared/nativeMenu';
+import type { QishuiTrialAudioResponse, QishuiTrialSearchResponse } from '../shared/qishuiTrial';
 
 interface API {
   setNativeMenuState: (state: NativeMenuState) => void;
@@ -49,6 +50,14 @@ interface API {
   readBootstrapSources: () => Promise<string[]>;
   invoke: (channel: string, ...args: any[]) => Promise<any>;
   getSearchSuggestions: (keyword: string) => Promise<any>;
+  /** 汽水音乐试听接入：匿名搜索 */
+  qishuiTrialSearch: (
+    keyword: string,
+    limit?: number,
+    offset?: number
+  ) => Promise<QishuiTrialSearchResponse>;
+  /** 汽水音乐试听接入：获取曲目音频地址（VIP 为试听片段） */
+  qishuiTrialAudio: (trackId: string) => Promise<QishuiTrialAudioResponse>;
   lxMusicHttpRequest: (request: { url: string; options: any; requestId: string }) => Promise<any>;
   lxMusicHttpCancel: (requestId: string) => Promise<void>;
   /** 扫描指定文件夹中的本地音乐文件 */

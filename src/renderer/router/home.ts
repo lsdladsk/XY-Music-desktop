@@ -113,6 +113,19 @@ const layoutRouter = [
       back: true
     },
     component: () => import('@/views/set/index.vue')
+  },
+  {
+    // 汽水音乐试听接入（实验分支 feature/qishui-search-trial）：独立页面，侧边栏隐藏
+    path: '/qishui',
+    name: 'qishui',
+    meta: {
+      title: '汽水搜索',
+      icon: 'ri-music-2-fill',
+      keepAlive: true,
+      isMobile: true,
+      hideInSidebar: true
+    },
+    component: () => import('@/views/qishui/index.vue')
   }
 ];
 export default layoutRouter;

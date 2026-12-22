@@ -3,6 +3,7 @@ import { createDiscreteApi } from 'naive-ui';
 
 import i18n from '@/../i18n/renderer';
 import { getMusicLrc } from '@/api/music';
+import { fetchQishuiAudio } from '@/api/qishui';
 import { useMusicSourceRegistry } from '@/services/musicSource/registry';
 import { resolveSong } from '@/services/musicSource/resolver';
 import { playbackRequestManager } from '@/services/playbackRequestManager';
@@ -138,6 +139,19 @@ export const getSongUrl = async (
       const localUrl = normalizeLocalUrl(songData.playMusicUrl);
       if (isDownloaded) return localUrl;
       return await resolveCachedPlaybackUrl(localUrl, songData);
+    }
+
+    // 汽水音乐试听接入（实验分支 feature/qishui-search-trial）：
+    // 直链由主进程按需刷新，不走网易云 / 插件解析链，避免把汽水 ID 当网易云 ID 解析
+    if (songData.source === 'qishui') {
+      const audio = await fetchQishuiAudio(String(songData.id));
+      ensureRequestValid();
+      if (!audio.ok || !audio.url) {
+        console.warn(`[getSongUrl] 汽水音频刷新失败: ${songData.name}(${songData.id})`);
+        return null;
+      }
+      await markResolvedSource(songData.id, '汽水音乐', 'qishui');
+      return audio.url;
     }
 
     const result = await resolveSong(cloneDeep(songData), { isDownload: isDownloaded });

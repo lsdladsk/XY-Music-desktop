@@ -47,6 +47,18 @@ protocol.registerSchemesAsPrivileged([
       bypassCSP: true,
       corsEnabled: true
     }
+  },
+  {
+    // 汽水音乐试听接入（实验分支 feature/qishui-search-trial）音频代理协议
+    scheme: 'qishui-media',
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      stream: true,
+      bypassCSP: true,
+      corsEnabled: true
+    }
   }
 ]);
 
@@ -65,6 +77,8 @@ import { initializeApplicationMenu, updateApplicationMenu } from './modules/menu
 import { initializeMpris, updateMprisCurrentSong, updateMprisPlayState } from './modules/mpris';
 import { initializeOtherApi } from './modules/otherApi';
 import { initPluginMediaProxy } from './modules/pluginMediaProxy';
+// 汽水音乐试听接入（实验分支 feature/qishui-search-trial）
+import { initializeQishuiTrial } from './modules/qishuiTrial';
 import { initializeShortcuts } from './modules/shortcuts';
 import { initializeTray, updateCurrentSong, updatePlayState, updateTrayMenu } from './modules/tray';
 import { setupUpdateHandlers } from './modules/update';
@@ -127,6 +141,9 @@ function initialize(configStore: any) {
 
   // 初始化落雪音乐 HTTP 请求处理
   initLxMusicHttp();
+
+  // 初始化汽水音乐试听接入（实验分支 feature/qishui-search-trial）
+  initializeQishuiTrial();
 
   // 加载歌词窗口
   loadLyricWindow(ipcMain, mainWindow);
