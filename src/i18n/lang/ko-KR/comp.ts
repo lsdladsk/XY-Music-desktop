@@ -13,6 +13,8 @@ export default {
     viewList: '목록',
     viewCard: '카드',
     hint: '여기의 좋아요 / 싫어요는 추천 가중치만 조정하며 즐겨찾기나 재생 기록에 포함되지 않습니다',
+    favorite: '즐겨찾기',
+    unfavorite: '즐겨찾기 해제',
     like: '좋아요',
     dislike: '싫어요',
     play: '재생',

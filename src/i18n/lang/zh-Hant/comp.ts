@@ -13,6 +13,8 @@ export default {
     viewList: '列表',
     viewCard: '抽卡',
     hint: '這裡的喜歡 / 不喜歡只調整推薦權重，不計入收藏和播放歷史',
+    favorite: '收藏',
+    unfavorite: '取消收藏',
     like: '喜歡',
     dislike: '不喜歡',
     play: '播放',

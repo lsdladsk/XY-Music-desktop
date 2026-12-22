@@ -149,9 +149,11 @@
                 :playing="isCurrentSong(row) && playerStore.isPlay"
                 :loading="loadingId === row.id"
                 :favorite="qishuiFavorites.isFavorite(row.id)"
+                :liked="qishuiLikes.isLiked(row.id)"
                 @play="handlePlay(row)"
                 @play-next="handlePlayNext(row)"
                 @toggle-favorite="handleToggleFavorite(row)"
+                @toggle-like="handleToggleLike(row)"
                 @download="handleDownload(row)"
               />
             </div>
@@ -183,6 +185,7 @@ import { useScrollTitle } from '@/hooks/useScrollTitle';
 import { usePlayerStore } from '@/store/modules/player';
 import { usePlaylistStore } from '@/store/modules/playlist';
 import { useQishuiFavoritesStore } from '@/store/modules/qishuiFavorites';
+import { useQishuiLikesStore } from '@/store/modules/qishuiLikes';
 import { secondToMinute } from '@/utils';
 
 import type { QishuiTrialAudioResponse } from '../../../shared/qishuiTrial';
@@ -198,6 +201,7 @@ const route = useRoute();
 const playerStore = usePlayerStore();
 const playlistStore = usePlaylistStore();
 const qishuiFavorites = useQishuiFavoritesStore();
+const qishuiLikes = useQishuiLikesStore();
 const { downloadMusic } = useDownload();
 
 const quickWords = ['晴天', '陈粒', '毛不易', '起风了'];
@@ -455,10 +459,16 @@ const handlePlayNext = async (row: QishuiRow) => {
   }
 };
 
-/** 收藏：只保存在本机（不写入网易云账号） */
+/** 收藏（心形）：只保存在本机（不写入网易云账号） */
 const handleToggleFavorite = (row: QishuiRow) => {
   const liked = qishuiFavorites.toggle(row);
   message.success(liked ? `已收藏《${row.name}》` : `已取消收藏《${row.name}》`);
+};
+
+/** 喜欢（大拇指）：只保存在本机，与收藏互不影响 */
+const handleToggleLike = (row: QishuiRow) => {
+  const liked = qishuiLikes.toggle(row);
+  message.success(liked ? `已喜欢《${row.name}》` : `已取消喜欢《${row.name}》`);
 };
 
 /** 下载：复用现有下载队列；主进程会把 qishui-media:// 还原成上游直链 */

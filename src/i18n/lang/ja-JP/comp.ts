@@ -13,6 +13,8 @@ export default {
     viewList: 'リスト',
     viewCard: 'カード',
     hint: 'ここでの「好き / 苦手」はおすすめの重み付けのみに使われ、お気に入りや再生履歴には記録されません',
+    favorite: 'お気に入り',
+    unfavorite: 'お気に入り解除',
     like: '好き',
     dislike: '苦手',
     play: '再生',

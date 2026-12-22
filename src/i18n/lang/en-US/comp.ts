@@ -13,6 +13,8 @@ export default {
     viewList: 'List',
     viewCard: 'Cards',
     hint: 'Likes / dislikes here only adjust recommendation weights — they are not added to favorites or play history',
+    favorite: 'Favorite',
+    unfavorite: 'Unfavorite',
     like: 'Like',
     dislike: 'Dislike',
     play: 'Play',

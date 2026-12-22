@@ -117,9 +117,15 @@
                     class="guess-vote guess-favorite"
                     :class="{ 'guess-vote--fav': isFavorite(song) }"
                     :title="
-                      isFavorite(song) ? t('songItem.menu.unfavorite') : t('songItem.menu.favorite')
+                      isFavorite(song)
+                        ? t('comp.guessYouLike.unfavorite')
+                        : t('comp.guessYouLike.favorite')
                     "
-                    :aria-label="t('songItem.menu.favorite')"
+                    :aria-label="
+                      isFavorite(song)
+                        ? t('comp.guessYouLike.unfavorite')
+                        : t('comp.guessYouLike.favorite')
+                    "
                     @click.stop="toggleFavorite(song, $event)"
                   >
                     <i class="iconfont icon-likefill" />

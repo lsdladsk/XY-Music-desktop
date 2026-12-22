@@ -106,14 +106,17 @@ const props = defineProps<{
   playing: boolean;
   /** 正在解析音频地址 */
   loading: boolean;
-  /** 是否已收藏 */
+  /** 是否已收藏（心形） */
   favorite: boolean;
+  /** 是否已喜欢（大拇指） */
+  liked: boolean;
 }>();
 
 const emit = defineEmits<{
   (e: 'play'): void;
   (e: 'play-next'): void;
   (e: 'toggle-favorite'): void;
+  (e: 'toggle-like'): void;
   (e: 'download'): void;
 }>();
 
@@ -193,11 +196,11 @@ const menuOptions = computed<MenuOption[]>(() => [
     icon: () => h('i', { class: 'ri-play-list-2-line' })
   },
   {
-    label: props.favorite ? '取消收藏' : '收藏',
-    key: 'favorite',
+    label: props.liked ? '取消喜欢' : '喜欢',
+    key: 'like',
     icon: () =>
       h('i', {
-        class: props.favorite ? 'ri-thumb-up-fill text-green-500' : 'ri-thumb-up-line'
+        class: props.liked ? 'ri-thumb-up-fill text-green-500' : 'ri-thumb-up-line'
       })
   },
   {
@@ -222,6 +225,9 @@ const onMenuSelect = (key: string | number) => {
       break;
     case 'favorite':
       emit('toggle-favorite');
+      break;
+    case 'like':
+      emit('toggle-like');
       break;
     case 'download':
       emit('download');
