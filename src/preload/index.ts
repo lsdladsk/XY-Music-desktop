@@ -8,7 +8,18 @@ import {
   type NativeMenuCommand,
   type NativeMenuState
 } from '../shared/nativeMenu';
-import type { QishuiTrialAudioResponse, QishuiTrialSearchResponse } from '../shared/qishuiTrial';
+import type {
+  QishuiTrialArtistDetailResponse,
+  QishuiTrialAudioResponse,
+  QishuiTrialFeedModesResponse,
+  QishuiTrialLyricResponse,
+  QishuiTrialPlaylistDetailResponse,
+  QishuiTrialPlaylistsResponse,
+  QishuiTrialRadiosResponse,
+  QishuiTrialSearchResponse,
+  QishuiTrialTrackDetailResponse,
+  QishuiTrialTracksResponse
+} from '../shared/qishuiTrial';
 import { QISHUI_TRIAL_CHANNELS } from '../shared/qishuiTrial';
 
 // Keep scope IDs monotonic across renderer hot reloads until the document reloads.
@@ -115,7 +126,7 @@ const api = {
   // 搜索建议
   getSearchSuggestions: (keyword: string) => ipcRenderer.invoke('get-search-suggestions', keyword),
 
-  // 汽水音乐试听接入（实验分支 feature/qishui-search-trial）
+  // 汽水音乐试听接入（实验分支 feature/qishui-labs）：均为匿名只读接口
   qishuiTrialSearch: (keyword: string, limit = 20, offset = 0) =>
     ipcRenderer.invoke(
       QISHUI_TRIAL_CHANNELS.search,
@@ -125,6 +136,61 @@ const api = {
     ) as Promise<QishuiTrialSearchResponse>,
   qishuiTrialAudio: (trackId: string) =>
     ipcRenderer.invoke(QISHUI_TRIAL_CHANNELS.audio, trackId) as Promise<QishuiTrialAudioResponse>,
+  qishuiTrialSearchPlaylists: (keyword: string, limit = 20, offset = 0) =>
+    ipcRenderer.invoke(
+      QISHUI_TRIAL_CHANNELS.searchPlaylists,
+      keyword,
+      limit,
+      offset
+    ) as Promise<QishuiTrialPlaylistsResponse>,
+  qishuiTrialPlaylistTracks: (playlistId: string, ownerId = '', cursor = '') =>
+    ipcRenderer.invoke(
+      QISHUI_TRIAL_CHANNELS.playlistTracks,
+      playlistId,
+      ownerId,
+      cursor
+    ) as Promise<QishuiTrialPlaylistDetailResponse>,
+  qishuiTrialFeedModes: () =>
+    ipcRenderer.invoke(QISHUI_TRIAL_CHANNELS.feedModes) as Promise<QishuiTrialFeedModesResponse>,
+  qishuiTrialFeed: (scene?: string, preference?: string) =>
+    ipcRenderer.invoke(
+      QISHUI_TRIAL_CHANNELS.feed,
+      scene,
+      preference
+    ) as Promise<QishuiTrialTracksResponse>,
+  qishuiTrialRecommendPlaylists: (offset = 0, count = 10) =>
+    ipcRenderer.invoke(
+      QISHUI_TRIAL_CHANNELS.recommendPlaylists,
+      offset,
+      count
+    ) as Promise<QishuiTrialPlaylistsResponse>,
+  qishuiTrialRadios: () =>
+    ipcRenderer.invoke(QISHUI_TRIAL_CHANNELS.radios) as Promise<QishuiTrialRadiosResponse>,
+  qishuiTrialRadioTracks: (radioId: string, count = 10) =>
+    ipcRenderer.invoke(
+      QISHUI_TRIAL_CHANNELS.radioTracks,
+      radioId,
+      count
+    ) as Promise<QishuiTrialTracksResponse>,
+  qishuiTrialArtistDetail: (artistId: string) =>
+    ipcRenderer.invoke(
+      QISHUI_TRIAL_CHANNELS.artistDetail,
+      artistId
+    ) as Promise<QishuiTrialArtistDetailResponse>,
+  qishuiTrialArtistSongs: (artistId: string, limit = 50, offset = 0) =>
+    ipcRenderer.invoke(
+      QISHUI_TRIAL_CHANNELS.artistSongs,
+      artistId,
+      limit,
+      offset
+    ) as Promise<QishuiTrialTracksResponse>,
+  qishuiTrialTrackDetail: (trackId: string) =>
+    ipcRenderer.invoke(
+      QISHUI_TRIAL_CHANNELS.trackDetail,
+      trackId
+    ) as Promise<QishuiTrialTrackDetailResponse>,
+  qishuiTrialLyric: (trackId: string) =>
+    ipcRenderer.invoke(QISHUI_TRIAL_CHANNELS.lyric, trackId) as Promise<QishuiTrialLyricResponse>,
 
   // 落雪音乐 HTTP 请求（绕过 CORS）
   lxMusicHttpRequest: (request: { url: string; options: any; requestId: string }) =>

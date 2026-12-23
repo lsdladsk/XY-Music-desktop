@@ -5,12 +5,18 @@
         <!-- Header -->
         <section class="page-padding-x pt-1 pb-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <h1
-              ref="titleElRef"
-              class="text-3xl md:text-4xl font-bold tracking-tight text-neutral-900 dark:text-white mb-1"
-            >
-              汽水搜索
-            </h1>
+            <div class="flex flex-wrap items-center gap-3">
+              <h1
+                ref="titleElRef"
+                class="text-3xl md:text-4xl font-bold tracking-tight text-neutral-900 dark:text-white mb-1"
+              >
+                汽水音乐
+              </h1>
+              <span class="qs-beta-badge" title="实验室功能，接口与行为可能随时变化">
+                <i class="ri-flask-line" />
+                BETA · 实验室
+              </span>
+            </div>
             <div class="flex items-center gap-2">
               <button class="qs-lib-btn" @click="openLibrary('favorite')">
                 <i class="ri-heart-3-line" />
@@ -24,13 +30,17 @@
           </div>
 
           <!-- Search box -->
-          <div class="qs-search mt-6">
+          <div class="qs-search mt-4">
             <i class="ri-search-line qs-search-icon" />
             <input
               v-model="keyword"
               class="qs-search-input"
               type="text"
-              placeholder="搜索歌曲、歌手，例如：晴天"
+              :placeholder="
+                searchMode === 'track'
+                  ? '搜索歌曲、歌手，例如：晴天'
+                  : '搜索歌单，例如：周杰伦、民谣'
+              "
               :disabled="loading"
               @keydown.enter="handleSearch()"
             />
@@ -48,163 +58,224 @@
           </div>
 
           <div class="mt-3 flex flex-wrap items-center gap-2">
-            <span class="text-xs text-neutral-400">试试：</span>
-            <button
-              v-for="word in quickWords"
-              :key="word"
-              class="quick-chip"
-              @click="searchWith(word)"
-            >
-              {{ word }}
-            </button>
+            <div class="qs-mode-switch">
+              <button
+                class="qs-mode-btn"
+                :class="{ 'qs-mode-btn--on': searchMode === 'track' }"
+                @click="switchMode('track')"
+              >
+                <i class="ri-music-2-line" />
+                <span>搜歌曲</span>
+              </button>
+              <button
+                class="qs-mode-btn"
+                :class="{ 'qs-mode-btn--on': searchMode === 'playlist' }"
+                @click="switchMode('playlist')"
+              >
+                <i class="ri-playlist-fill" />
+                <span>搜歌单</span>
+              </button>
+            </div>
           </div>
         </section>
 
         <section class="page-padding-x">
-          <!-- Initial state -->
-          <div v-if="!submittedKeyword" class="qs-intro">
-            <div class="intro-card">
-              <div class="intro-icon intro-icon--green"><i class="ri-search-eye-line" /></div>
-              <h3 class="intro-title">搜汽水曲库</h3>
-              <p class="intro-desc">
-                输入歌名或歌手，结果全部来自汽水音乐；独立页面，不影响现有网易云搜索结果。
-              </p>
-            </div>
-            <div class="intro-card">
-              <div class="intro-icon intro-icon--blue"><i class="ri-play-circle-line" /></div>
-              <h3 class="intro-title">点歌直接播</h3>
-              <p class="intro-desc">
-                点任意一行即可播放，复用底部播放器、进度条与音量；「下一首」同样可用。
-              </p>
-            </div>
-            <div class="intro-card">
-              <div class="intro-icon intro-icon--amber"><i class="ri-information-line" /></div>
-              <h3 class="intro-title">试听如实标注</h3>
-              <p class="intro-desc">
-                非 VIP / UGC 曲目返回完整音频；VIP 原唱只给 30 或 60 秒试听，会打上「试听」标记。
-              </p>
-            </div>
-          </div>
+          <!-- 未搜索：推荐发现页（场景推荐流 / 推荐歌单 / 电台） -->
+          <qishui-discover v-if="!submittedKeyword" />
 
-          <!-- Result toolbar -->
-          <div
-            v-else-if="!loading && !errorMsg && tracks.length"
-            class="flex flex-wrap items-center justify-between gap-3 mb-3"
-          >
-            <div class="text-sm text-neutral-500 dark:text-neutral-400">
-              「{{ submittedKeyword }}」已加载 {{ tracks.length }} 首
-              <span v-if="hasMore" class="text-neutral-400">· 还有更多</span>
-              <span v-else-if="tracks.length" class="text-neutral-400">· 已全部加载</span>
-              <span v-if="checkedCount" class="text-neutral-400">
-                · 已检测 {{ checkedCount }} 首（完整 {{ fullCount }} / 试听 {{ previewCount }}）
-              </span>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button
-                v-if="fullCount > 0"
-                class="fav-filter-btn"
-                :class="{ 'fav-filter-btn--on': onlyFull }"
-                :title="onlyFull ? '显示全部结果' : '只看可完整播放的曲目（过滤试听片段）'"
-                @click="onlyFull = !onlyFull"
+          <!-- 已搜索 -->
+          <template v-else>
+            <!-- ===== 歌曲结果 ===== -->
+            <template v-if="searchMode === 'track'">
+              <!-- Result toolbar -->
+              <div
+                v-if="!loading && !errorMsg && tracks.length"
+                class="flex flex-wrap items-center justify-between gap-3 mb-3"
               >
-                <i :class="onlyFull ? 'ri-checkbox-circle-fill' : 'ri-checkbox-circle-line'" />
-                <span>只看完整版 {{ fullCount }}</span>
-              </button>
-              <button
-                v-if="resultFavoriteCount > 0"
-                class="fav-filter-btn"
-                :class="{ 'fav-filter-btn--on': onlyFavorites }"
-                :title="onlyFavorites ? '显示全部结果' : '只看已收藏的曲目'"
-                @click="onlyFavorites = !onlyFavorites"
-              >
-                <i :class="onlyFavorites ? 'ri-heart-fill' : 'ri-heart-3-line'" />
-                <span>只看收藏 {{ resultFavoriteCount }}</span>
-              </button>
-              <button class="play-all-btn" :disabled="playingAllLoading" @click="handlePlayAll">
-                <n-spin v-if="playingAllLoading" :size="14" />
-                <i v-else class="ri-play-circle-line text-lg" />
-                <span>{{ playingAllLoading ? '准备播放列表' : '播放全部' }}</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Loading skeleton -->
-          <div v-if="loading" class="qs-list">
-            <div v-for="i in 8" :key="i" class="qs-row qs-row--skeleton">
-              <div class="qs-index">--</div>
-              <div class="skeleton-shimmer qs-cover" />
-              <div class="min-w-0 flex-1 space-y-2">
-                <div class="skeleton-shimmer h-3.5 w-2/5 rounded-md" />
-                <div class="skeleton-shimmer h-3 w-1/5 rounded-md" />
+                <div class="text-sm text-neutral-500 dark:text-neutral-400">
+                  「{{ submittedKeyword }}」已加载 {{ tracks.length }} 首
+                  <span v-if="hasMore" class="text-neutral-400">· 还有更多</span>
+                  <span v-else-if="tracks.length" class="text-neutral-400">· 已全部加载</span>
+                  <span v-if="checkedCount" class="text-neutral-400">
+                    · 已检测 {{ checkedCount }} 首（完整 {{ fullCount }} / 试听 {{ previewCount }}）
+                  </span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button
+                    v-if="fullCount > 0"
+                    class="fav-filter-btn"
+                    :class="{ 'fav-filter-btn--on': onlyFull }"
+                    :title="onlyFull ? '显示全部结果' : '只看可完整播放的曲目（过滤试听片段）'"
+                    @click="onlyFull = !onlyFull"
+                  >
+                    <i :class="onlyFull ? 'ri-checkbox-circle-fill' : 'ri-checkbox-circle-line'" />
+                    <span>只看完整版 {{ fullCount }}</span>
+                  </button>
+                  <button
+                    v-if="resultFavoriteCount > 0"
+                    class="fav-filter-btn"
+                    :class="{ 'fav-filter-btn--on': onlyFavorites }"
+                    :title="onlyFavorites ? '显示全部结果' : '只看已收藏的曲目'"
+                    @click="onlyFavorites = !onlyFavorites"
+                  >
+                    <i :class="onlyFavorites ? 'ri-heart-fill' : 'ri-heart-3-line'" />
+                    <span>只看收藏 {{ resultFavoriteCount }}</span>
+                  </button>
+                  <button class="play-all-btn" :disabled="playingAllLoading" @click="handlePlayAll">
+                    <n-spin v-if="playingAllLoading" :size="14" />
+                    <i v-else class="ri-play-circle-line text-lg" />
+                    <span>{{ playingAllLoading ? '准备播放列表' : '播放全部' }}</span>
+                  </button>
+                </div>
               </div>
-              <div class="skeleton-shimmer h-3 w-10 rounded-md" />
-            </div>
-          </div>
 
-          <!-- Error -->
-          <div v-else-if="errorMsg" class="qs-state">
-            <i class="ri-error-warning-line text-4xl opacity-50" />
-            <p class="text-neutral-600 dark:text-neutral-300">{{ errorMsg }}</p>
-            <button class="qs-retry-btn" @click="handleSearch()">
-              <i class="ri-refresh-line" /> 重试
-            </button>
-          </div>
+              <!-- Loading skeleton -->
+              <div v-if="loading" class="qs-list">
+                <div v-for="i in 8" :key="i" class="qs-row qs-row--skeleton">
+                  <div class="qs-index">--</div>
+                  <div class="skeleton-shimmer qs-cover" />
+                  <div class="min-w-0 flex-1 space-y-2">
+                    <div class="skeleton-shimmer h-3.5 w-2/5 rounded-md" />
+                    <div class="skeleton-shimmer h-3 w-1/5 rounded-md" />
+                  </div>
+                  <div class="skeleton-shimmer h-3 w-10 rounded-md" />
+                </div>
+              </div>
 
-          <!-- Empty -->
-          <div v-else-if="submittedKeyword && !tracks.length" class="qs-state">
-            <i class="ri-search-line text-5xl opacity-20" />
-            <p class="text-neutral-600 dark:text-neutral-300">
-              没有搜到「{{ submittedKeyword }}」相关的歌曲
-            </p>
-            <p class="text-xs text-neutral-400">换个关键词试试，比如改搜歌手名或翻唱版本</p>
-          </div>
+              <!-- Error -->
+              <div v-else-if="errorMsg" class="qs-state">
+                <i class="ri-error-warning-line text-4xl opacity-50" />
+                <p class="text-neutral-600 dark:text-neutral-300">{{ errorMsg }}</p>
+                <button class="qs-retry-btn" @click="handleSearch()">
+                  <i class="ri-refresh-line" /> 重试
+                </button>
+              </div>
 
-          <!-- Result list -->
-          <template v-else-if="tracks.length">
-            <div v-if="visibleTracks.length" class="qs-list">
-              <qishui-song-row
-                v-for="(row, index) in visibleTracks"
-                :key="row.id"
-                :row="row"
-                :index="index"
-                :active="isCurrentSong(row)"
-                :playing="isCurrentSong(row) && playerStore.isPlay"
-                :loading="loadingId === row.id"
-                :favorite="qishuiFavorites.isFavorite(row.id)"
-                :liked="qishuiLikes.isLiked(row.id)"
-                @play="handlePlay(row)"
-                @play-next="handlePlayNext(row)"
-                @toggle-favorite="handleToggleFavorite(row)"
-                @toggle-like="handleToggleLike(row)"
-                @download="handleDownload(row)"
-              />
-            </div>
+              <!-- Empty -->
+              <div v-else-if="!tracks.length" class="qs-state">
+                <i class="ri-search-line text-5xl opacity-20" />
+                <p class="text-neutral-600 dark:text-neutral-300">
+                  没有搜到「{{ submittedKeyword }}」相关的歌曲
+                </p>
+                <p class="text-xs text-neutral-400">换个关键词试试，比如改搜歌手名或翻唱版本</p>
+              </div>
 
-            <div v-else class="qs-state qs-state--inline">
-              <i class="ri-filter-off-line text-4xl opacity-30" />
-              <p class="text-sm text-neutral-600 dark:text-neutral-300">
-                当前筛选条件下没有可显示的曲目
-              </p>
-              <p class="text-xs text-neutral-400">
-                完整版 {{ fullCount }} 首 · 已收藏 {{ resultFavoriteCount }} 首（当前结果范围内）
-              </p>
-              <button class="qs-retry-btn" @click="clearFilters">
-                <i class="ri-refresh-line" /> 清除筛选
-              </button>
-            </div>
+              <!-- Result list -->
+              <template v-else>
+                <div v-if="visibleTracks.length" class="qs-list">
+                  <qishui-song-row
+                    v-for="(row, index) in visibleTracks"
+                    :key="row.id"
+                    :row="row"
+                    :index="index"
+                    :active="isCurrentSong(row)"
+                    :playing="isCurrentSong(row) && playerStore.isPlay"
+                    :loading="loadingId === row.id"
+                    :favorite="qishuiFavorites.isFavorite(row.id)"
+                    :liked="qishuiLikes.isLiked(row.id)"
+                    @play="handlePlay(row)"
+                    @play-next="handlePlayNext(row)"
+                    @toggle-favorite="handleToggleFavorite(row)"
+                    @toggle-like="handleToggleLike(row)"
+                    @download="handleDownload(row)"
+                    @detail="openDetail(row)"
+                    @artist="goArtist"
+                  />
+                </div>
 
-            <div v-if="hasMore" class="qs-more">
-              <button class="qs-more-btn" :disabled="loadingMore" @click="loadMore()">
-                <n-spin v-if="loadingMore" :size="14" />
-                <i v-else class="ri-arrow-down-s-line" />
-                <span>{{ loadingMore ? '加载中' : '加载更多' }}</span>
-              </button>
-            </div>
+                <div v-else class="qs-state qs-state--inline">
+                  <i class="ri-filter-off-line text-4xl opacity-30" />
+                  <p class="text-sm text-neutral-600 dark:text-neutral-300">
+                    当前筛选条件下没有可显示的曲目
+                  </p>
+                  <p class="text-xs text-neutral-400">
+                    完整版 {{ fullCount }} 首 · 已收藏
+                    {{ resultFavoriteCount }} 首（当前结果范围内）
+                  </p>
+                  <button class="qs-retry-btn" @click="clearFilters">
+                    <i class="ri-refresh-line" /> 清除筛选
+                  </button>
+                </div>
+
+                <div v-if="hasMore" class="qs-more">
+                  <button class="qs-more-btn" :disabled="loadingMore" @click="loadMore()">
+                    <n-spin v-if="loadingMore" :size="14" />
+                    <i v-else class="ri-arrow-down-s-line" />
+                    <span>{{ loadingMore ? '加载中' : '加载更多' }}</span>
+                  </button>
+                </div>
+              </template>
+            </template>
+
+            <!-- ===== 歌单结果 ===== -->
+            <template v-else>
+              <div
+                v-if="!loading && !playlistErrorMsg && playlists.length"
+                class="mb-3 flex flex-wrap items-center justify-between gap-3"
+              >
+                <div class="text-sm text-neutral-500 dark:text-neutral-400">
+                  「{{ submittedKeyword }}」找到 {{ playlists.length }} 个歌单
+                  <span v-if="playlistHasMore" class="text-neutral-400">· 还有更多</span>
+                  <span v-else class="text-neutral-400">· 已全部加载</span>
+                </div>
+              </div>
+
+              <div v-if="loading" class="qs-pl-grid">
+                <div v-for="i in 8" :key="i" class="min-w-0">
+                  <div class="skeleton-shimmer aspect-square rounded-2xl" />
+                  <div class="skeleton-shimmer mt-2 h-3 w-4/5 rounded-md" />
+                  <div class="skeleton-shimmer mt-1.5 h-3 w-1/2 rounded-md" />
+                </div>
+              </div>
+
+              <div v-else-if="playlistErrorMsg" class="qs-state">
+                <i class="ri-error-warning-line text-4xl opacity-50" />
+                <p class="text-neutral-600 dark:text-neutral-300">{{ playlistErrorMsg }}</p>
+                <button class="qs-retry-btn" @click="handleSearch()">
+                  <i class="ri-refresh-line" /> 重试
+                </button>
+              </div>
+
+              <div v-else-if="!playlists.length" class="qs-state">
+                <i class="ri-playlist-fill text-5xl opacity-20" />
+                <p class="text-neutral-600 dark:text-neutral-300">
+                  没有搜到「{{ submittedKeyword }}」相关的歌单
+                </p>
+                <p class="text-xs text-neutral-400">换个关键词试试，比如改搜歌手名或歌曲名</p>
+              </div>
+
+              <template v-else>
+                <div class="qs-pl-grid">
+                  <qishui-playlist-card
+                    v-for="playlist in playlists"
+                    :key="playlist.id"
+                    :title="playlist.title"
+                    :cover-url="playlist.coverUrl"
+                    :subtitle="playlistSubtitle(playlist)"
+                    badge="歌单"
+                    @select="openPlaylist(playlist)"
+                  />
+                </div>
+
+                <div v-if="playlistHasMore" class="qs-more">
+                  <button
+                    class="qs-more-btn"
+                    :disabled="playlistLoadingMore"
+                    @click="loadMorePlaylists()"
+                  >
+                    <n-spin v-if="playlistLoadingMore" :size="14" />
+                    <i v-else class="ri-arrow-down-s-line" />
+                    <span>{{ playlistLoadingMore ? '加载中' : '加载更多' }}</span>
+                  </button>
+                </div>
+              </template>
+            </template>
           </template>
         </section>
       </div>
     </n-scrollbar>
     <play-bottom />
+    <qishui-track-detail-drawer v-model:show="detailVisible" :track="detailTrack" />
   </div>
 </template>
 
@@ -213,7 +284,14 @@ import { createDiscreteApi } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { buildQishuiSong, fetchQishuiAudio, type QishuiRow, searchQishui } from '@/api/qishui';
+import {
+  buildQishuiSong,
+  fetchQishuiAudio,
+  type QishuiRow,
+  type QishuiTrialPlaylist,
+  searchQishui,
+  searchQishuiPlaylists
+} from '@/api/qishui';
 import PlayBottom from '@/components/common/PlayBottom.vue';
 import { useDownload } from '@/hooks/useDownload';
 import { useScrollTitle } from '@/hooks/useScrollTitle';
@@ -224,7 +302,10 @@ import { useQishuiLikesStore } from '@/store/modules/qishuiLikes';
 import { secondToMinute } from '@/utils';
 
 import type { QishuiTrialAudioResponse } from '../../../shared/qishuiTrial';
+import QishuiDiscover from './components/QishuiDiscover.vue';
+import QishuiPlaylistCard from './components/QishuiPlaylistCard.vue';
 import QishuiSongRow from './components/QishuiSongRow.vue';
+import QishuiTrackDetailDrawer from './components/QishuiTrackDetailDrawer.vue';
 
 defineOptions({
   name: 'Qishui'
@@ -240,8 +321,6 @@ const qishuiFavorites = useQishuiFavoritesStore();
 const qishuiLikes = useQishuiLikesStore();
 const { downloadMusic } = useDownload();
 
-const quickWords = ['晴天', '陈粒', '毛不易', '起风了'];
-
 const keyword = ref('');
 const submittedKeyword = ref('');
 const loading = ref(false);
@@ -255,9 +334,22 @@ const loadingMore = ref(false);
 const onlyFavorites = ref(false);
 const onlyFull = ref(false);
 
-// 页面标题滚出视口后，在顶部导航栏（返回按钮旁）显示「汽水搜索」
+// 搜索模式：歌曲 / 歌单
+type SearchMode = 'track' | 'playlist';
+const searchMode = ref<SearchMode>('track');
+const playlists = ref<QishuiTrialPlaylist[]>([]);
+const playlistErrorMsg = ref('');
+const playlistLoadingMore = ref(false);
+const playlistHasMore = ref(false);
+let playlistOffset = 0;
+
+// 歌曲详情抽屉
+const detailVisible = ref(false);
+const detailTrack = ref<QishuiRow | null>(null);
+
+// 页面标题滚出视口后，在顶部导航栏（返回按钮旁）显示「汽水音乐」
 const titleElRef = ref<HTMLElement | null>(null);
-useScrollTitle('汽水搜索', titleElRef);
+useScrollTitle('汽水音乐', titleElRef);
 
 // 竞态守卫：只接受最后一次搜索的结果
 let searchSeq = 0;
@@ -357,31 +449,58 @@ const prefetchAudio = (rows: QishuiRow[]) => {
 const handleSearch = async (input?: string) => {
   const value = (input ?? keyword.value).trim();
   if (!value) return;
+  const mode = searchMode.value;
   const seq = ++searchSeq;
   keyword.value = value;
   submittedKeyword.value = value;
   loading.value = true;
-  errorMsg.value = '';
-  tracks.value = [];
-  hasMore.value = false;
-  nextCursor.value = '';
-  loadingMore.value = false;
-  onlyFavorites.value = false;
-  onlyFull.value = false;
+  if (mode === 'track') {
+    errorMsg.value = '';
+    tracks.value = [];
+    hasMore.value = false;
+    nextCursor.value = '';
+    loadingMore.value = false;
+    onlyFavorites.value = false;
+    onlyFull.value = false;
+    try {
+      const res = await searchQishui(value, 20, 0);
+      if (seq !== searchSeq) return;
+      if (!res.ok) {
+        errorMsg.value = res.error || '汽水搜索失败，请稍后重试';
+        return;
+      }
+      tracks.value = res.items.map((item) => ({ ...item }));
+      hasMore.value = res.hasMore;
+      nextCursor.value = res.nextCursor || String(res.items.length);
+      if (tracks.value.length) prefetchAudio(tracks.value);
+    } catch (error) {
+      console.error('[Qishui] search failed:', error);
+      if (seq === searchSeq) errorMsg.value = '汽水搜索失败，请稍后重试';
+    } finally {
+      if (seq === searchSeq) loading.value = false;
+    }
+    return;
+  }
+
+  // 歌单搜索
+  playlistErrorMsg.value = '';
+  playlists.value = [];
+  playlistHasMore.value = false;
+  playlistOffset = 0;
+  playlistLoadingMore.value = false;
   try {
-    const res = await searchQishui(value, 20, 0);
+    const res = await searchQishuiPlaylists(value, 20, 0);
     if (seq !== searchSeq) return;
     if (!res.ok) {
-      errorMsg.value = res.error || '汽水搜索失败，请稍后重试';
+      playlistErrorMsg.value = res.error || '汽水歌单搜索失败，请稍后重试';
       return;
     }
-    tracks.value = res.items.map((item) => ({ ...item }));
-    hasMore.value = res.hasMore;
-    nextCursor.value = res.nextCursor || String(res.items.length);
-    if (tracks.value.length) prefetchAudio(tracks.value);
+    playlists.value = res.items;
+    playlistHasMore.value = res.hasMore;
+    playlistOffset = res.items.length;
   } catch (error) {
-    console.error('[Qishui] search failed:', error);
-    if (seq === searchSeq) errorMsg.value = '汽水搜索失败，请稍后重试';
+    console.error('[Qishui] search playlists failed:', error);
+    if (seq === searchSeq) playlistErrorMsg.value = '汽水歌单搜索失败，请稍后重试';
   } finally {
     if (seq === searchSeq) loading.value = false;
   }
@@ -419,11 +538,6 @@ const loadMore = async () => {
   }
 };
 
-const searchWith = (word: string) => {
-  keyword.value = word;
-  void handleSearch(word);
-};
-
 const clearKeyword = () => {
   keyword.value = '';
   submittedKeyword.value = '';
@@ -434,8 +548,71 @@ const clearKeyword = () => {
   loadingMore.value = false;
   onlyFavorites.value = false;
   onlyFull.value = false;
+  playlists.value = [];
+  playlistErrorMsg.value = '';
+  playlistHasMore.value = false;
+  playlistLoadingMore.value = false;
+  playlistOffset = 0;
   searchSeq++;
   loading.value = false;
+};
+
+const switchMode = (mode: SearchMode) => {
+  if (searchMode.value === mode) return;
+  searchMode.value = mode;
+  // 已有搜索词时切换模式，直接用当前关键词在新模式下重新搜索
+  if (submittedKeyword.value) void handleSearch(submittedKeyword.value);
+};
+
+const loadMorePlaylists = async () => {
+  if (playlistLoadingMore.value || loading.value || !playlistHasMore.value) return;
+  const seq = searchSeq;
+  playlistLoadingMore.value = true;
+  try {
+    const res = await searchQishuiPlaylists(submittedKeyword.value, 20, playlistOffset);
+    if (seq !== searchSeq) return;
+    if (!res.ok) {
+      message.warning(res.error || '加载更多歌单失败，请稍后重试');
+      return;
+    }
+    const seen = new Set(playlists.value.map((item) => item.id));
+    const appended = res.items.filter((item) => !seen.has(item.id));
+    if (appended.length) {
+      playlists.value = [...playlists.value, ...appended];
+      playlistOffset += res.items.length;
+    }
+    playlistHasMore.value = res.hasMore && res.items.length > 0;
+  } catch (error) {
+    console.error('[Qishui] load more playlists failed:', error);
+    message.warning('加载更多歌单失败，请稍后重试');
+  } finally {
+    if (seq === searchSeq) playlistLoadingMore.value = false;
+  }
+};
+
+const playlistSubtitle = (playlist: QishuiTrialPlaylist) => {
+  const parts: string[] = [];
+  if (playlist.trackCount > 0) parts.push(`${playlist.trackCount} 首`);
+  if (playlist.ownerName) parts.push(playlist.ownerName);
+  return parts.join(' · ') || playlist.desc;
+};
+
+const openDetail = (row: QishuiRow) => {
+  detailTrack.value = row;
+  detailVisible.value = true;
+};
+
+const goArtist = (artist: { id: string }) => {
+  if (!/^\d{5,30}$/.test(String(artist.id ?? ''))) return;
+  void router.push({ name: 'qishui-artist', params: { id: artist.id } });
+};
+
+const openPlaylist = (playlist: QishuiTrialPlaylist) => {
+  void router.push({
+    name: 'qishui-playlist',
+    params: { id: playlist.id },
+    query: playlist.ownerId ? { owner: playlist.ownerId } : {}
+  });
 };
 
 const handlePlay = async (row: QishuiRow) => {
@@ -1014,5 +1191,122 @@ watch(
 .dark .qs-more-btn:hover:not(:disabled) {
   border-color: #22c55e;
   color: #4ade80;
+}
+
+/* ── Beta 标识与提示条 ──────────────────────────────── */
+.qs-beta-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  background: #fef3c7;
+  color: #b45309;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  border: 1px solid #fde68a;
+}
+.qs-beta-badge i {
+  font-size: 13px;
+}
+.dark .qs-beta-badge {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.3);
+  color: #fbbf24;
+}
+.qs-beta-bar {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid #fde68a;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.qs-beta-bar i {
+  font-size: 15px;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+.qs-beta-bar strong {
+  font-weight: 700;
+}
+.dark .qs-beta-bar {
+  border-color: rgba(245, 158, 11, 0.28);
+  background: rgba(245, 158, 11, 0.08);
+  color: #fcd34d;
+}
+
+/* ── 搜索模式切换 ───────────────────────────────────── */
+.qs-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 9999px;
+  background: #f3f4f6;
+}
+.dark .qs-mode-switch {
+  background: #1f2937;
+}
+.qs-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 14px;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  color: #6b7280;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.qs-mode-btn:hover {
+  color: #16a34a;
+}
+.qs-mode-btn--on {
+  background: #fff;
+  color: #16a34a;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+.dark .qs-mode-btn {
+  color: #9ca3af;
+}
+.dark .qs-mode-btn--on {
+  background: #0f172a;
+  color: #4ade80;
+}
+
+/* ── 歌单网格 ───────────────────────────────────────── */
+.qs-pl-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px 16px;
+}
+@media (max-width: 1200px) {
+  .qs-pl-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .qs-pl-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .qs-pl-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 12px;
+  }
 }
 </style>

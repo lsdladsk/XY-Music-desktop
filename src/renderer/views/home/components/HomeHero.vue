@@ -224,8 +224,14 @@
               </span>
               <div class="flex items-end justify-between gap-4">
                 <div class="min-w-0">
-                  <h3 class="text-lg font-bold text-white md:text-xl">
+                  <h3 class="flex items-center gap-1.5 text-lg font-bold text-white md:text-xl">
                     {{ t('comp.homeHero.qishuiEntry') }}
+                    <span
+                      class="rounded-md bg-amber-300/90 px-1.5 py-0.5 text-[10px] font-bold leading-none tracking-wide text-amber-950"
+                      title="实验室功能，接口可能随时失效"
+                    >
+                      BETA
+                    </span>
                   </h3>
                   <p class="mt-0.5 truncate text-sm text-white/70">
                     {{ t('comp.homeHero.qishuiEntryDesc') }}

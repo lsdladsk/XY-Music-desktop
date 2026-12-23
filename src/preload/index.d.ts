@@ -2,7 +2,18 @@ import { ElectronAPI } from '@electron-toolkit/preload';
 
 import type { AppUpdateState } from '../shared/appUpdate';
 import type { NativeMenuCommand, NativeMenuState } from '../shared/nativeMenu';
-import type { QishuiTrialAudioResponse, QishuiTrialSearchResponse } from '../shared/qishuiTrial';
+import type {
+  QishuiTrialArtistDetailResponse,
+  QishuiTrialAudioResponse,
+  QishuiTrialFeedModesResponse,
+  QishuiTrialLyricResponse,
+  QishuiTrialPlaylistDetailResponse,
+  QishuiTrialPlaylistsResponse,
+  QishuiTrialRadiosResponse,
+  QishuiTrialSearchResponse,
+  QishuiTrialTrackDetailResponse,
+  QishuiTrialTracksResponse
+} from '../shared/qishuiTrial';
 
 interface API {
   setNativeMenuState: (state: NativeMenuState) => void;
@@ -58,6 +69,43 @@ interface API {
   ) => Promise<QishuiTrialSearchResponse>;
   /** 汽水音乐试听接入：获取曲目音频地址（VIP 为试听片段） */
   qishuiTrialAudio: (trackId: string) => Promise<QishuiTrialAudioResponse>;
+  /** 汽水音乐（匿名）：搜索歌单 */
+  qishuiTrialSearchPlaylists: (
+    keyword: string,
+    limit?: number,
+    offset?: number
+  ) => Promise<QishuiTrialPlaylistsResponse>;
+  /** 汽水音乐（匿名）：歌单详情与曲目 */
+  qishuiTrialPlaylistTracks: (
+    playlistId: string,
+    ownerId?: string,
+    cursor?: string
+  ) => Promise<QishuiTrialPlaylistDetailResponse>;
+  /** 汽水音乐（匿名）：推荐场景模式列表 */
+  qishuiTrialFeedModes: () => Promise<QishuiTrialFeedModesResponse>;
+  /** 汽水音乐（匿名）：推荐歌曲流 */
+  qishuiTrialFeed: (scene?: string, preference?: string) => Promise<QishuiTrialTracksResponse>;
+  /** 汽水音乐（匿名）：推荐歌单流 */
+  qishuiTrialRecommendPlaylists: (
+    offset?: number,
+    count?: number
+  ) => Promise<QishuiTrialPlaylistsResponse>;
+  /** 汽水音乐（匿名）：电台列表 */
+  qishuiTrialRadios: () => Promise<QishuiTrialRadiosResponse>;
+  /** 汽水音乐（匿名）：电台歌曲流 */
+  qishuiTrialRadioTracks: (radioId: string, count?: number) => Promise<QishuiTrialTracksResponse>;
+  /** 汽水音乐（匿名）：歌手详情 */
+  qishuiTrialArtistDetail: (artistId: string) => Promise<QishuiTrialArtistDetailResponse>;
+  /** 汽水音乐（匿名）：歌手热门歌曲 */
+  qishuiTrialArtistSongs: (
+    artistId: string,
+    limit?: number,
+    offset?: number
+  ) => Promise<QishuiTrialTracksResponse>;
+  /** 汽水音乐（匿名）：曲目详情（热评 / 相关歌手歌曲 / 榜单歌曲 / 歌词） */
+  qishuiTrialTrackDetail: (trackId: string) => Promise<QishuiTrialTrackDetailResponse>;
+  /** 汽水音乐（匿名）：逐字歌词原文 */
+  qishuiTrialLyric: (trackId: string) => Promise<QishuiTrialLyricResponse>;
   lxMusicHttpRequest: (request: { url: string; options: any; requestId: string }) => Promise<any>;
   lxMusicHttpCancel: (requestId: string) => Promise<void>;
   /** 扫描指定文件夹中的本地音乐文件 */

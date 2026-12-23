@@ -3,7 +3,7 @@ import { createDiscreteApi } from 'naive-ui';
 
 import i18n from '@/../i18n/renderer';
 import { getMusicLrc } from '@/api/music';
-import { fetchQishuiAudio } from '@/api/qishui';
+import { fetchQishuiAudio, fetchQishuiLyric, isQishuiTrackId } from '@/api/qishui';
 import { useMusicSourceRegistry } from '@/services/musicSource/registry';
 import { resolveSong } from '@/services/musicSource/resolver';
 import { playbackRequestManager } from '@/services/playbackRequestManager';
@@ -203,6 +203,30 @@ const MAX_LYRIC_CACHE_ENTRIES = 30;
 
 /** 加载歌词，预加载与当前播放共用正在加载和已解析的结果。 */
 export const loadLrc = (id: string | number, playMusicUrl?: string): Promise<ILyric> => {
+  // 汽水音乐（实验分支 feature/qishui-labs）：歌词来自汽水匿名接口，格式为带时间戳的逐字歌词（YRC）
+  if (isQishuiTrackId(id)) {
+    const qishuiId = String(id);
+    const key = `qishui:${qishuiId}`;
+    const cached = lyricRequests.get(key);
+    if (cached) return cached;
+    const request = fetchQishuiLyric(qishuiId)
+      .then((res) =>
+        res.ok && res.content
+          ? parsePlayerLyrics(res.content)
+          : { lrcTimeArray: [], lrcArray: [], hasWordByWord: false }
+      )
+      .catch((error) => {
+        if (lyricRequests.get(key) === request) lyricRequests.delete(key);
+        console.error('Error loading Qishui lyrics:', error);
+        return { lrcTimeArray: [], lrcArray: [], hasWordByWord: false };
+      });
+    lyricRequests.set(key, request);
+    if (lyricRequests.size > MAX_LYRIC_CACHE_ENTRIES) {
+      lyricRequests.delete(lyricRequests.keys().next().value!);
+    }
+    return request;
+  }
+
   const numericId = Number(id);
   const localUrl = isElectron && playMusicUrl?.startsWith('local://') ? playMusicUrl : undefined;
   if (!localUrl && (!Number.isSafeInteger(numericId) || numericId <= 0)) {

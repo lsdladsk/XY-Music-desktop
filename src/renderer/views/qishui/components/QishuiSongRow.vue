@@ -36,7 +36,25 @@
           不可播
         </span>
       </div>
-      <div class="qs-artist">{{ artistText }}</div>
+      <div class="qs-artist">
+        <template v-if="row.artists.length">
+          <template
+            v-for="(artist, artistIndex) in row.artists"
+            :key="artist.id || `${artist.name}-${artistIndex}`"
+          >
+            <span v-if="artistIndex > 0" class="qs-artist-sep"> / </span>
+            <span
+              v-if="isArtistLink(artist.id)"
+              class="qs-artist-link"
+              title="查看歌手"
+              @click.stop="emit('artist', artist)"
+              >{{ artist.name }}</span
+            >
+            <span v-else>{{ artist.name }}</span>
+          </template>
+        </template>
+        <template v-else>未知歌手</template>
+      </div>
     </div>
 
     <div class="qs-duration">{{ formatDuration(row.durationMs) }}</div>
@@ -118,6 +136,8 @@ const emit = defineEmits<{
   (e: 'toggle-favorite'): void;
   (e: 'toggle-like'): void;
   (e: 'download'): void;
+  (e: 'detail'): void;
+  (e: 'artist', artist: { id: string; name: string }): void;
 }>();
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -125,6 +145,8 @@ const formatDuration = (ms: number) => secondToMinute(Math.max(0, Math.round((ms
 const artistText = computed(
   () => props.row.artists.map((artist) => artist.name).join(' / ') || '未知歌手'
 );
+// 汽水歌手 ID 为数字串，能跳到歌手页；否则仅展示文本
+const isArtistLink = (id: string) => /^\d{5,30}$/.test(String(id ?? ''));
 
 const onCoverError = (event: Event) => {
   const target = event.target as HTMLImageElement;
@@ -204,6 +226,11 @@ const menuOptions = computed<MenuOption[]>(() => [
       })
   },
   {
+    label: '歌曲详情',
+    key: 'detail',
+    icon: () => h('i', { class: 'ri-information-line' })
+  },
+  {
     key: 'd2',
     type: 'divider'
   },
@@ -228,6 +255,9 @@ const onMenuSelect = (key: string | number) => {
       break;
     case 'like':
       emit('toggle-like');
+      break;
+    case 'detail':
+      emit('detail');
       break;
     case 'download':
       emit('download');
@@ -342,6 +372,17 @@ const onMenuSelect = (key: string | number) => {
 }
 .dark .qs-artist {
   color: #9ca3af;
+}
+.qs-artist-link {
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.qs-artist-link:hover {
+  color: #16a34a;
+  text-decoration: underline;
+}
+.dark .qs-artist-link:hover {
+  color: #4ade80;
 }
 
 /* ── Badges ─────────────────────────────────────────── */

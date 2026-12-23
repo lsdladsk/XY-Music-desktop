@@ -115,12 +115,12 @@ const layoutRouter = [
     component: () => import('@/views/set/index.vue')
   },
   {
-    // 汽水音乐试听接入（实验分支 feature/qishui-search-trial）：独立页面，侧边栏隐藏
+    // 汽水音乐（实验分支 feature/qishui-labs）：独立页面，侧边栏隐藏
     // back: true → 顶部导航栏不显示 tabs，改为左上角返回按钮（与 MV/设置页一致）
     path: '/qishui',
     name: 'qishui',
     meta: {
-      title: '汽水搜索',
+      title: '汽水音乐 Beta',
       icon: 'ri-music-2-fill',
       keepAlive: true,
       isMobile: true,
@@ -142,6 +142,48 @@ const layoutRouter = [
       back: true
     },
     component: () => import('@/views/qishui/library.vue')
+  },
+  {
+    // 汽水歌单详情（匿名接口：/playlist/detail/）
+    path: '/qishui/playlist/:id',
+    name: 'qishui-playlist',
+    meta: {
+      title: '汽水歌单',
+      icon: 'ri-playlist-fill',
+      keepAlive: true,
+      isMobile: true,
+      hideInSidebar: true,
+      back: true
+    },
+    component: () => import('@/views/qishui/playlist.vue')
+  },
+  {
+    // 汽水歌手详情与热门歌曲（匿名接口：/artist/detail/、/artist/tracks/）
+    path: '/qishui/artist/:id',
+    name: 'qishui-artist',
+    meta: {
+      title: '汽水歌手',
+      icon: 'ri-user-3-fill',
+      keepAlive: true,
+      isMobile: true,
+      hideInSidebar: true,
+      back: true
+    },
+    component: () => import('@/views/qishui/artist.vue')
+  },
+  {
+    // 汽水电台歌曲流（匿名接口：/luna/feed/radio/tracks）
+    path: '/qishui/radio/:id',
+    name: 'qishui-radio',
+    meta: {
+      title: '汽水电台',
+      icon: 'ri-radio-2-line',
+      keepAlive: true,
+      isMobile: true,
+      hideInSidebar: true,
+      back: true
+    },
+    component: () => import('@/views/qishui/radio.vue')
   }
 ];
 export default layoutRouter;
