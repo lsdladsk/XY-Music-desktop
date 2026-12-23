@@ -92,6 +92,26 @@
               </span>
             </button>
           </div>
+
+          <!-- 最近搜索（仅存本机） -->
+          <div v-if="recentSearches.length" class="qs-recent">
+            <div class="qs-recent-head">
+              <span><i class="ri-history-line" /> 最近搜索</span>
+              <button class="qs-recent-clear" @click="clearRecentSearches">清空</button>
+            </div>
+            <div class="qs-recent-list">
+              <button
+                v-for="item in recentSearches"
+                :key="`${item.mode}:${item.keyword}`"
+                class="qs-recent-chip"
+                :title="item.mode === 'playlist' ? '搜索歌单' : '搜索歌曲'"
+                @click="searchRecent(item)"
+              >
+                <i :class="item.mode === 'playlist' ? 'ri-playlist-fill' : 'ri-music-2-line'" />
+                <span>{{ item.keyword }}</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -430,6 +450,60 @@ const playlistLoadingMore = ref(false);
 const playlistHasMore = ref(false);
 let playlistOffset = 0;
 
+// 最近搜索：仅保存在本机，最多 8 条
+const RECENT_SEARCH_KEY = 'qishui-recent-searches';
+const RECENT_SEARCH_LIMIT = 8;
+type RecentSearch = { keyword: string; mode: SearchMode };
+const recentSearches = ref<RecentSearch[]>([]);
+
+const loadRecentSearches = () => {
+  try {
+    const raw = localStorage.getItem(RECENT_SEARCH_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return;
+    recentSearches.value = parsed
+      .filter(
+        (item): item is RecentSearch =>
+          Boolean(item) &&
+          typeof item.keyword === 'string' &&
+          Boolean(item.keyword.trim()) &&
+          (item.mode === 'track' || item.mode === 'playlist')
+      )
+      .slice(0, RECENT_SEARCH_LIMIT)
+      .map((item) => ({ keyword: item.keyword.trim(), mode: item.mode }));
+  } catch {
+    /* 本地数据损坏时忽略 */
+  }
+};
+
+const persistRecentSearches = () => {
+  try {
+    localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(recentSearches.value));
+  } catch {
+    /* 存储不可用时忽略 */
+  }
+};
+
+const recordRecentSearch = (value: string, mode: SearchMode) => {
+  const list = recentSearches.value.filter(
+    (item) => !(item.keyword === value && item.mode === mode)
+  );
+  recentSearches.value = [{ keyword: value, mode }, ...list].slice(0, RECENT_SEARCH_LIMIT);
+  persistRecentSearches();
+};
+
+const searchRecent = (item: RecentSearch) => {
+  searchMode.value = item.mode;
+  keyword.value = item.keyword;
+  void handleSearch(item.keyword);
+};
+
+const clearRecentSearches = () => {
+  recentSearches.value = [];
+  persistRecentSearches();
+};
+
 // 歌曲详情抽屉
 const detailVisible = ref(false);
 const detailTrack = ref<QishuiRow | null>(null);
@@ -543,6 +617,7 @@ const handleSearch = async (input?: string) => {
   const seq = ++searchSeq;
   keyword.value = value;
   submittedKeyword.value = value;
+  recordRecentSearch(value, mode);
   loading.value = true;
   if (mode === 'track') {
     errorMsg.value = '';
@@ -810,6 +885,7 @@ const handleDownload = async (row: QishuiRow) => {
 };
 
 onMounted(() => {
+  loadRecentSearches();
   const fromQuery = String(route.query.keyword ?? '').trim();
   if (fromQuery) {
     keyword.value = fromQuery;
@@ -1419,8 +1495,8 @@ watch(
   align-items: center;
   width: 100%;
   max-width: 660px;
-  margin: auto;
-  padding: 4vh 0 10vh;
+  margin: 0 auto;
+  padding: 9vh 0 4vh;
 }
 .qs-wordmark {
   display: inline-flex;
@@ -1433,31 +1509,17 @@ watch(
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.15;
+  color: #000;
   user-select: none;
 }
-.qs-wm-1 {
-  color: #22c55e;
+.dark .qs-wordmark {
+  color: #fff;
 }
-.qs-wm-2 {
-  color: #3b82f6;
-}
-.qs-wm-3 {
-  color: #f59e0b;
-}
+.qs-wm-1,
+.qs-wm-2,
+.qs-wm-3,
 .qs-wm-4 {
-  color: #ef4444;
-}
-.dark .qs-wm-1 {
-  color: #4ade80;
-}
-.dark .qs-wm-2 {
-  color: #60a5fa;
-}
-.dark .qs-wm-3 {
-  color: #fbbf24;
-}
-.dark .qs-wm-4 {
-  color: #f87171;
+  color: inherit;
 }
 .qs-wm-beta {
   margin-left: 14px;
@@ -1590,6 +1652,107 @@ watch(
 .dark .qs-entry-desc {
   color: #9ca3af;
 }
+
+/* ── 最近搜索 ────────────────────────────────────────── */
+.qs-recent {
+  width: 100%;
+  max-width: 520px;
+  margin-top: 22px;
+}
+.qs-recent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: #5f6368;
+}
+.qs-recent-head span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+.qs-recent-head i {
+  font-size: 14px;
+}
+.qs-recent-clear {
+  padding: 2px 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #9ca3af;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.qs-recent-clear:hover {
+  background: #f0fdf4;
+  color: #16a34a;
+}
+.qs-recent-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.qs-recent-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 6px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 9999px;
+  background: #fff;
+  color: #3c4043;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
+}
+.qs-recent-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.qs-recent-chip i {
+  flex-shrink: 0;
+  font-size: 13px;
+  color: #9ca3af;
+}
+.qs-recent-chip:hover {
+  border-color: #22c55e;
+  background: #f0fdf4;
+  color: #16a34a;
+}
+.qs-recent-chip:hover i {
+  color: #16a34a;
+}
+.dark .qs-recent-head {
+  color: #9ca3af;
+}
+.dark .qs-recent-clear:hover {
+  background: rgba(34, 197, 94, 0.12);
+  color: #4ade80;
+}
+.dark .qs-recent-chip {
+  border-color: #374151;
+  background: #111827;
+  color: #d1d5db;
+}
+.dark .qs-recent-chip:hover {
+  border-color: #22c55e;
+  background: rgba(34, 197, 94, 0.12);
+  color: #4ade80;
+}
+.dark .qs-recent-chip:hover i {
+  color: #4ade80;
+}
+
 @media (max-width: 560px) {
   .qs-entries {
     grid-template-columns: 1fr;
@@ -1597,7 +1760,7 @@ watch(
     margin-top: 28px;
   }
   .qs-landing-hero {
-    padding-bottom: 6vh;
+    padding: 5vh 0 3vh;
   }
   .qs-wm-beta {
     margin-left: 8px;

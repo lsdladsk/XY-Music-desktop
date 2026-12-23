@@ -1,6 +1,6 @@
 {
   "name": "XYMusicPlayer",
-  "version": "5.1.4",
+  "version": "5.1.5",
   "description": "XYMusicPlayer",
   "author": "XYMusicPlayer",
   "main": "./out/main/index.js",

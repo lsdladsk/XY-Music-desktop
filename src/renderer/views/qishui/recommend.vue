@@ -3,7 +3,6 @@
     <n-scrollbar class="h-full">
       <div class="qishui-content pb-32">
         <section class="page-padding-x pt-1 pb-5">
-          <div class="qs-kicker">汽水推荐</div>
           <div class="flex flex-wrap items-end justify-between gap-3">
             <h1 ref="titleElRef" class="qs-title">推荐歌单</h1>
             <button class="qs-ghost-btn" :disabled="loading" @click="refresh">
@@ -146,16 +145,6 @@ onMounted(() => void loadPlaylists(0));
 .qishui-content {
   max-width: 1080px;
   margin: 0 auto;
-}
-.qs-kicker {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: #16a34a;
-  letter-spacing: 0.04em;
-  margin-bottom: 4px;
-}
-.dark .qs-kicker {
-  color: #4ade80;
 }
 .qs-title {
   font-size: 26px;
