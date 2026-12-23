@@ -172,18 +172,32 @@ const layoutRouter = [
     component: () => import('@/views/qishui/artist.vue')
   },
   {
-    // 汽水电台歌曲流（匿名接口：/luna/feed/radio/tracks）
-    path: '/qishui/radio/:id',
-    name: 'qishui-radio',
+    // 汽水推荐歌曲（匿名接口：/feed/song-tab/，按场景推荐）
+    path: '/qishui/feed',
+    name: 'qishui-feed',
     meta: {
-      title: '汽水电台',
-      icon: 'ri-radio-2-line',
+      title: '汽水推荐歌曲',
+      icon: 'ri-sparkling-2-line',
       keepAlive: true,
       isMobile: true,
       hideInSidebar: true,
       back: true
     },
-    component: () => import('@/views/qishui/radio.vue')
+    component: () => import('@/views/qishui/feed.vue')
+  },
+  {
+    // 汽水推荐歌单（匿名接口：/luna/discover/mix）
+    path: '/qishui/recommend',
+    name: 'qishui-recommend',
+    meta: {
+      title: '汽水推荐歌单',
+      icon: 'ri-play-list-2-line',
+      keepAlive: true,
+      isMobile: true,
+      hideInSidebar: true,
+      back: true
+    },
+    component: () => import('@/views/qishui/recommend.vue')
   }
 ];
 export default layoutRouter;
