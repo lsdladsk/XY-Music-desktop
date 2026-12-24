@@ -132,7 +132,16 @@
                   :aria-label="t('favorite.unfavorite')"
                   @click.stop="handleUnfavorite(song)"
                 >
-                  <i class="iconfont icon-likefill" />
+                  <svg class="favorite-heart" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      class="favorite-heart-body"
+                      d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                    />
+                    <path
+                      class="favorite-heart-crack"
+                      d="M12.9 3.6 L9.2 9.6 L14.9 11.5 L10.7 20.6"
+                    />
+                  </svg>
                 </button>
               </template>
             </song-item>
@@ -426,7 +435,47 @@ const handleSelectAll = (checked: boolean) => {
 .dark .favorite-unlike:hover {
   background: rgba(239, 68, 68, 0.12);
 }
-.favorite-unlike .iconfont {
-  font-size: 18px;
+/* 悬停时在红心上画出锯齿裂痕，变成「碎心」提示取消收藏 */
+.favorite-heart {
+  width: 18px;
+  height: 18px;
+  overflow: visible;
+  --favorite-heart-gap: #fef2f2;
+}
+.dark .favorite-heart {
+  --favorite-heart-gap: #1d0808;
+}
+.favorite-heart-body {
+  fill: #ef4444;
+  transform-origin: 12px 12px;
+  transition: fill 0.15s;
+}
+.favorite-heart-crack {
+  fill: none;
+  stroke: var(--favorite-heart-gap);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 28;
+  stroke-dashoffset: 28;
+  transition: stroke-dashoffset 0.2s ease-out;
+}
+.favorite-unlike:hover .favorite-heart-body {
+  fill: #f43f5e;
+  animation: favorite-heart-break 0.28s ease-out forwards;
+}
+.favorite-unlike:hover .favorite-heart-crack {
+  stroke-dashoffset: 0;
+}
+@keyframes favorite-heart-break {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.16) rotate(-5deg);
+  }
+  100% {
+    transform: scale(1.06);
+  }
 }
 </style>

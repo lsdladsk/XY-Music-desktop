@@ -64,24 +64,12 @@
       class="song-item-operating flex items-center rounded-full ml-4 border dark:border-gray-700 border-gray-200 bg-light dark:bg-black"
       @click.stop
     >
-      <div
-        class="song-item-operating-like mr-2 cursor-pointer ml-4 transition-all"
-        :title="favorite ? '取消收藏' : '收藏'"
-        @click="emit('toggle-favorite')"
-      >
-        <!-- 已收藏：默认实心红心，鼠标移上去时画出裂痕变成「碎心」，暗示点击即取消收藏 -->
-        <span v-if="favorite" class="qs-heart-wrap">
-          <svg class="qs-heart" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              class="qs-heart-body"
-              d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
-            />
-            <path class="qs-heart-crack" d="M12.9 3.6 L9.2 9.6 L14.9 11.5 L10.7 20.6" />
-          </svg>
-        </span>
+      <div class="song-item-operating-like mr-2 cursor-pointer ml-4 transition-all">
         <i
-          v-else
           class="iconfont icon-likefill text-xl transition text-gray-500 dark:text-gray-400 hover:text-red-500"
+          :class="{ 'like-active': favorite }"
+          :title="favorite ? '取消收藏' : '收藏'"
+          @click="emit('toggle-favorite')"
         />
       </div>
       <div
@@ -473,57 +461,6 @@ const onMenuSelect = (key: string | number) => {
 .song-item-operating .like-active,
 .dark .song-item-operating .like-active {
   color: #ef4444;
-}
-
-/* ── 悬停碎心（取消收藏提示） ───────────────────────── */
-.qs-heart-wrap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-}
-.qs-heart {
-  width: 20px;
-  height: 20px;
-  overflow: visible;
-  --qs-heart-crack-color: #f9fafb;
-}
-.dark .qs-heart {
-  --qs-heart-crack-color: #141414;
-}
-.qs-heart-body {
-  fill: #ef4444;
-  transform-origin: 12px 12px;
-  transition: fill 0.18s;
-}
-.qs-heart-crack {
-  fill: none;
-  stroke: var(--qs-heart-crack-color);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 28;
-  stroke-dashoffset: 28;
-  transition: stroke-dashoffset 0.22s ease-out;
-}
-.song-item-operating-like:hover .qs-heart-body {
-  fill: #f43f5e;
-  animation: qs-heart-break 0.28s ease-out forwards;
-}
-.song-item-operating-like:hover .qs-heart-crack {
-  stroke-dashoffset: 0;
-}
-@keyframes qs-heart-break {
-  0% {
-    transform: scale(1);
-  }
-  45% {
-    transform: scale(1.16) rotate(-5deg);
-  }
-  100% {
-    transform: scale(1.06);
-  }
 }
 .song-item-operating-next .iconfont {
   color: #6b7280;
